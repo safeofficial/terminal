@@ -4089,6 +4089,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     var PAL=dk?DP:LP,col=function(p){var cc=p.d&&p.d.top&&p.d.top.cc;return cc&&PAL[cc]||PAL.OT};
     var cur=typeof mkVcSmCur==="function"?mkVcSmCur(C):null,w=el.clientWidth||400,H=el.clientHeight||380,wide=w>=760;
     var mode="in";try{mode=LSX.getItem("safe_vcs_lab")==="list"?"list":"in"}catch(e){}if(!wide)mode="list";
+    try{if(mode==="in"&&!el.__smH&&H<430){el.__smH=el.style.height||"-";el.style.height="440px";inst.resize();H=440}else if(mode!=="in"&&el.__smH){el.style.height=el.__smH==="-"?"":el.__smH;el.__smH=null;inst.resize()}}catch(e){}
     var ser=[];
     if(!bb){
       var dots=P.map(function(p){var q=Object.assign({},p),c=col(p),on=p.st===cur;
@@ -4150,7 +4151,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   }
   var d0=mkVcSmileDraw;
   mkVcSmileDraw=function(V,C){var r=d0.apply(this,arguments);try{post(C||VC_SM_MAP)}catch(e){console.warn("sm3",e)}return r};
-  mkVcSmileDraw.__sm3=1;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
+  mkVcSmileDraw.__sm3=1;window.__sm3v=4;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
 })();
 try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.vcs-in>.vcs-rk{display:none!important}";document.head.appendChild(st0)}catch(e){}
 /* rel: 주가 vs 지수 (보고서용 미니 차트) */
