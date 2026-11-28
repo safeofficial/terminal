@@ -4092,11 +4092,12 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     var mode="in";try{mode=LSX.getItem("safe_vcs_lab")==="list"?"list":"in"}catch(e){}if(!wide)mode="list";
     try{var hd=box.querySelector(":scope>.mk-smile-h")||null,tgs=[].slice.call(box.querySelectorAll(".vcs-tog")),tg=tgs.filter(function(t){return hd&&hd.contains(t)})[0]||tgs[0]||null;
       tgs.forEach(function(t){if(t!==tg)t.remove()});
+      var jbk=box.querySelector(".sm-jpg");
       if(wide){if(!tg){tg=document.createElement("div");tg.className="vcs-tog"}
-        tg.innerHTML="<span>"+esc(T("단계 이름","Labels"))+'</span><div class="mode-seg q-seg">'+[["list",T("아래 목록","List")],["in",T("차트 안","On chart")]].map(function(x){return'<button type="button" class="'+(x[0]===mode?"on":"")+'" data-m="'+x[0]+'">'+esc(x[1])+"</button>"}).join("")+"</div>";
+        tg.innerHTML="<span>"+esc(T("단계 이름","Labels"))+'</span><div class="mode-seg q-seg">'+[["list",T("아래 목록","List")],["in",T("차트 안","On chart")]].map(function(x){return'<button type="button" class="'+(x[0]===mode?"on":"")+'" data-m="'+x[0]+'">'+esc(x[1])+"</button>"}).join("")+"</div>";if(jbk&&!box.contains(jbk))tg.appendChild(jbk);
         tg.onclick=function(ev){var bt=ev.target.closest&&ev.target.closest("button[data-m]");if(!bt)return;try{LSX.setItem("safe_vcs_lab",bt.getAttribute("data-m"))}catch(e){}mkVcSmileDraw(V,C)};
         if(hd&&tg.parentNode!==hd){var jb=[].filter.call(hd.querySelectorAll("button"),function(b){return/JPG/.test(b.textContent)})[0];if(jb&&jb.parentNode===hd)hd.insertBefore(tg,jb);else hd.appendChild(tg)}}
-      else if(tg)tg.remove();
+      else{if(jbk&&tg&&tg.contains(jbk)&&hd)hd.appendChild(jbk);if(tg)tg.remove()}
       var was=box.classList.contains("vcs-in");box.classList.toggle("vcs-in",mode==="in");if(was!==(mode==="in")){inst.resize();w=el.clientWidth||w}}catch(e){}
     try{if(mode==="in"&&!el.__smH&&H<430){el.__smH=el.style.height||"-";el.style.setProperty("height","440px","important");inst.resize();H=440}else if(mode!=="in"&&el.__smH){el.style.removeProperty("height");if(el.__smH!=="-")el.style.height=el.__smH;el.__smH=null;inst.resize()}}catch(e){}
     var ser=[];
@@ -4160,7 +4161,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   }
   var d0=mkVcSmileDraw;
   mkVcSmileDraw=function(V,C){var r=d0.apply(this,arguments);try{post(C||VC_SM_MAP,V)}catch(e){console.warn("sm3",e)}return r};
-  mkVcSmileDraw.__sm3=1;window.__sm3v=7;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
+  mkVcSmileDraw.__sm3=1;window.__sm3v=8;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
 })();
 try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.vcs-in>.vcs-rk{display:none!important}.mk-smile.vcs-in{grid-template-columns:minmax(0,1fr)!important}.mk-smile.vcs-in>.mk-smile-ch{grid-column:1/-1!important}.mk-smile-h>.vcs-tog{display:inline-flex;align-items:center;gap:8px;margin:0 10px 0 auto;font-size:12px;color:var(--text-sub)}.mk-smile-h>.vcs-tog+button{margin-left:0}";document.head.appendChild(st0)}catch(e){}
 /* rel: 주가 vs 지수 (보고서용 미니 차트) */
