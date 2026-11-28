@@ -3655,7 +3655,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   }
   function cat(){if(VE.cat&&VE.cat.length)return VE.cat;var out=[],keys=[];try{MK_VC_GRP.forEach(function(g){(g[1]||[]).forEach(function(k){if(keys.indexOf(k)<0)keys.push(k)})})}catch(e){}if(VE.k&&keys.indexOf(VE.k)<0)keys.unshift(VE.k);
     keys.forEach(function(k){try{var V=mkVcOf(k);if(!V||!V.st)return;var byK={};(vcxStages(V)||[]).forEach(function(x){byK[x.S[0]]=x});var PL=typeof VC_PLAY!=="undefined"&&VC_PLAY[k]||{};
-      V.st.forEach(function(S){if(S[0]==="all")return;var x=byK[S[0]],pl=PL[S[0]]||[],t2="",t3="";try{if(x&&x.top)t2=mkNm(x.top.cc)+" "+mkLayerPct(x.top)}catch(e){}try{t3=pl.slice(0,2).map(function(q){return vcPlayShort(q[0])}).join(" · ")+(pl.length>2?" "+TT("외 ","+")+(pl.length-2):"")}catch(e){}
+      V.st.forEach(function(S){if(S[0]==="all")return;var x=byK[S[0]],pl=PL[S[0]]||[],t2="",t3="";try{if(x&&x.top)t2=mkNm(x.top.cc)+" "+mkLayerPct(x.top)}catch(e){}try{t3=pl.slice(0,2).map(function(q){return vcPlayShort(q[0])}).join(" · ")+(pl.length>2?TT(" 등"," etc."):"")}catch(e){}
         out.push({n:S[1],ind:V.n||k,k:k,t2:t2,t3:t3})})}catch(e){}});VE.cat=out;return out}
   function sug(q){var el=document.getElementById("veSug");if(!el)return;q=String(q||"").trim().toLowerCase();var C=cat(),L=q?C.filter(function(x){return(x.n+" "+x.ind).toLowerCase().indexOf(q)>=0}):C.filter(function(x){return x.k===VE.k});
     el.innerHTML=L.slice(0,10).map(function(x){return'<button type="button" data-pick="'+C.indexOf(x)+'"><b>'+E(x.n)+'</b><i>'+E(x.ind)+(x.t2?" · "+E(x.t2):"")+"</i></button>"}).join("")||'<p>'+E(TT("맞는 단계가 없어요 · 제목에 직접 적어도 돼요","No match · type your own"))+"</p>"}
@@ -3880,27 +3880,64 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
       nm+" trades at "+(uP?f1(pe)+"x P/E":"")+(uP&&uE?" and ":"")+(uE?f1(evx)+"x EV/EBIT":"")+". Applying the same multiples to "+Y.y+"E earnings gives a target of "+P(tp)+", "+(up>=0?"+":"")+f1(up)+"% vs "+P(D.px)+".");
     return rows+'<div class="rp-txt"><p>'+esc(RP.txt)+'</p><button type="button" class="btn-sm" data-rp="txt">'+esc(TT("문단 복사","Copy text"))+"</button></div>";
   }
+  function capexHtml(D,u){
+    var A=null;try{A=(typeof coFullCache!=="undefined"&&(coFullCache.annual||coFullCache["annual|L"]))||null}catch(e){}
+    if(!A||!A.periods||!A.statements)return{h:'<p class="rp-src">'+esc(TT("연간 재무제표를 불러오면 그려져요 (위 기간을 연간으로)","Load annual statements (period: annual)"))+"</p>",ok:false};
+    var P=A.periods.filter(function(q){return/^\d{4}$/.test(String(q.key))}).slice(-8),rr=valRow(A,"손익계산서",["매출액"]),cr=valRow(A,"현금흐름표",["설비투자 (CAPEX)","유형자산 취득"]);
+    if(!rr||!cr||!P.length)return{h:'<p class="rp-src">'+esc(TT("설비투자 자료가 없어요","No capex data"))+"</p>",ok:false};
+    var X0=[],CP=[],RT=[];P.forEach(function(q){var r=rr.values[q.key],c=cr.values[q.key];if(r==null||c==null||!(+r>0))return;X0.push(String(q.key));CP.push(Math.abs(+c));RT.push(Math.abs(+c)/(+r)*100)});
+    if(X0.length<2)return{h:'<p class="rp-src">'+esc(TT("설비투자 자료가 부족해요","Not enough capex data"))+"</p>",ok:false};
+    RP.cx={X0:X0,CP:CP,RT:RT,u:u};var mx=Math.max.apply(null,RT),iM=RT.indexOf(mx),lt=RT[RT.length-1];
+    RP.cxTxt=TT("매출 대비 설비투자 비중은 "+X0[iM]+"년 "+f1(mx)+"% 가 고점이고, 최근 "+X0[X0.length-1]+"년은 "+f1(lt)+"% 다.","Capex/sales peaked at "+f1(mx)+"% in "+X0[iM]+"; latest "+X0[X0.length-1]+" is "+f1(lt)+"%.");
+    return{h:'<div id="rpCx" class="rp-ch rp-ch2"></div><p class="rp-src">'+esc(RP.cxTxt)+"</p>",ok:true};
+  }
+  function capexChart(){var el=document.getElementById("rpCx"),Q=RP.cx;if(!el||!Q||typeof echarts==="undefined")return;
+    var dk=document.documentElement.getAttribute("data-theme")==="dark",tx=dk?"#c9d0de":"#3c4660",gl=dk?"rgba(255,255,255,.08)":"rgba(30,45,90,.08)",c1=dk?"#8b9cf7":"#4c5fd5";
+    var ch=echarts.getInstanceByDom(el)||echarts.init(el);RP.chCx=ch;
+    ch.setOption({__bbRaw:1,color:[c1],animation:false,textStyle:{fontFamily:'Pretendard,"Malgun Gothic",sans-serif'},title:{text:TT("매출 대비 설비투자 (%)","Capex / sales (%)"),left:0,top:0,textStyle:{fontSize:12.5,fontWeight:600,color:tx}},grid:{left:8,right:8,top:34,bottom:4,containLabel:true},
+      tooltip:{trigger:"axis",formatter:function(p){var i=p[0].dataIndex;return"<b>"+Q.X0[i]+"</b><br>"+TT("설비투자 ","Capex ")+num(Q.CP[i]/Q.u.d,Q.u.dg)+" "+Q.u.l+"<br>"+TT("매출 대비 ","of sales ")+f1(Q.RT[i])+"%"}},
+      xAxis:{type:"category",data:Q.X0,axisTick:{show:false},axisLine:{lineStyle:{color:gl}},axisLabel:{color:tx,fontSize:12}},yAxis:{type:"value",splitLine:{lineStyle:{color:gl}},axisLabel:{color:tx,fontSize:11,formatter:"{value}%"}},
+      series:[{type:"bar",barMaxWidth:30,color:c1,data:Q.RT.map(function(v){return+v.toFixed(1)}),itemStyle:{borderRadius:[4,4,0,0]},label:{show:true,position:"top",fontSize:11,color:tx,formatter:function(p){return f1(p.value)+"%"}}}]},true)}
+  function peersHtml(D){
+    var ok=typeof CMP!=="undefined"&&CMP&&CMP.id&&typeof cxId==="function"&&CMP.id===cxId(co)&&CMP.peers&&CMP.peers.length;
+    if(!ok)return{h:'<p class="rp-src">'+esc(TT("가치 평가 › 컴스를 한 번 열면 비교 기업이 여기에 그려져요","Open Valuation › Comps once to draw peers here"))+"</p>",ok:false};
+    var pts=[];CMP.peers.forEach(function(p){var r=CMP.rows[cxId(p)];if(!r||r.err||r.busy)return;var x=r.rev_g,y=r.ebitda_m!=null?r.ebitda_m:r.net_m;if(x==null||y==null||!(r.mcap>0))return;pts.push({n:p.name,x:+x,y:+y,m:r.mcap,me:0})});
+    var F=D.F,rs=F.revSeries||[],L=rs.length,g=L>1&&rs[L-2]>0&&rs[L-1]!=null?(rs[L-1]/rs[L-2]-1)*100:null,N=D.N,eb=N.op!=null&&N.dep!=null?N.op+Math.abs(N.dep):null,mg=N.rev>0&&eb!=null?eb/N.rev*100:null;
+    if(g!=null&&mg!=null&&D.mcap>0)pts.push({n:co.name||"",x:g,y:mg,m:D.mcap,me:1});
+    if(pts.length<3)return{h:'<p class="rp-src">'+esc(TT("비교할 기업 숫자가 부족해요","Not enough peer data"))+"</p>",ok:false};
+    RP.pe=pts;return{h:'<div id="rpPe" class="rp-ch"></div><p class="rp-src">'+esc(TT("가로 = 매출 성장률 · 세로 = EBITDA 마진 · 원 크기 = 시가총액 · 강조 = 이 회사","x = revenue growth · y = EBITDA margin · size = market cap"))+"</p>",ok:true};
+  }
+  function peersChart(){var el=document.getElementById("rpPe"),P=RP.pe;if(!el||!P||typeof echarts==="undefined")return;
+    var dk=document.documentElement.getAttribute("data-theme")==="dark",tx=dk?"#c9d0de":"#3c4660",gl=dk?"rgba(255,255,255,.08)":"rgba(30,45,90,.08)",cP=dk?"rgba(139,156,247,.55)":"rgba(76,95,213,.45)",cM=dk?"#2dd4bf":"#0f9e8a";
+    var mx=Math.max.apply(null,P.map(function(p){return p.m})),sz=function(m){return 14+Math.sqrt(m/mx)*46};
+    var ch=echarts.getInstanceByDom(el)||echarts.init(el);RP.chPe=ch;
+    ch.setOption({__bbRaw:1,animation:false,textStyle:{fontFamily:'Pretendard,"Malgun Gothic",sans-serif'},title:{text:TT("경쟁 위치 (성장 x 수익성)","Peers: growth x profitability"),left:0,top:0,textStyle:{fontSize:12.5,fontWeight:600,color:tx}},grid:{left:8,right:20,top:34,bottom:24,containLabel:true},
+      tooltip:{formatter:function(p){var d=P[p.dataIndex];return"<b>"+esc(d.n)+"</b><br>"+TT("매출 성장 ","Rev growth ")+f1(d.x)+"%<br>"+TT("EBITDA 마진 ","EBITDA margin ")+f1(d.y)+"%"}},
+      xAxis:{type:"value",name:TT("매출 성장 (%)","Rev growth (%)"),nameLocation:"middle",nameGap:22,nameTextStyle:{color:tx,fontSize:11},splitLine:{lineStyle:{color:gl}},axisLabel:{color:tx,fontSize:11}},yAxis:{type:"value",splitLine:{lineStyle:{color:gl}},axisLabel:{color:tx,fontSize:11,formatter:"{value}%"}},
+      series:[{type:"scatter",data:P.map(function(d){return{value:[+d.x.toFixed(1),+d.y.toFixed(1)],symbolSize:sz(d.m),itemStyle:{color:d.me?cM:cP,borderColor:d.me?(dk?"#fff":"#0b3b35"):"transparent",borderWidth:d.me?2:0},label:{show:true,position:"right",distance:6,fontSize:11,color:tx,fontWeight:d.me?700:400,formatter:String(d.n).slice(0,14)}}}),labelLayout:{hideOverlap:true}}]},true)}
   function render(){
     var pane=document.getElementById("coPane-fin"),hv=pane&&pane.querySelector("#cxHvCard");if(!pane||!hv)return;
     var c=document.getElementById("coRpCard");if(c&&!pane.contains(c)){c.remove();c=null}if(c&&c.previousElementSibling!==hv)hv.parentNode.insertBefore(c,hv.nextSibling);if(!c){c=document.createElement("div");c.id="coRpCard";c.className="card rp";hv.parentNode.insertBefore(c,hv.nextSibling);c.style.gridColumn="1 / -1";
       c.addEventListener("click",function(e){var b=e.target.closest("[data-rp]");if(!b)return;var a=b.getAttribute("data-rp");
         if(a==="tsv"||a==="txt"){var s=a==="tsv"?RP.tsv:RP.txt;try{navigator.clipboard.writeText(s).then(function(){b.textContent=TT("복사됨","Copied");setTimeout(function(){render()},1200)})}catch(x){}}
+        var CHS={png:RP.ch,pngcx:RP.chCx,pngpe:RP.chPe},chx=CHS[a];if(chx&&a!=="png"){var u3=chx.getDataURL({type:"png",pixelRatio:3,backgroundColor:"#ffffff"});var l3=document.createElement("a");l3.href=u3;l3.download=((co&&co.name)||"chart")+"_"+a+".png";document.body.appendChild(l3);l3.click();l3.remove()}
         if(a==="png"&&RP.ch){var u2=RP.ch.getDataURL({type:"png",pixelRatio:3,backgroundColor:"#ffffff"});var l=document.createElement("a");l.href=u2;l.download=((co&&co.name)||"chart")+"_"+TT("실적","earnings")+".png";document.body.appendChild(l);l.click();l.remove()}})}
     var D=data();if(!D||D.idx.length<2){c.innerHTML="<h2>"+esc(TT("보고서용 요약","Report pack"))+'</h2><div class="hv-wait">'+esc(TT("불러오는 중…","Loading…"))+"</div>";return}
     var tb=table(D);
     c.innerHTML="<h2>"+esc(TT("보고서용 요약","Report pack"))+' <span class="st-hint">'+esc(TT("표 · 차트 · 문단을 그대로 보고서에 붙여 넣기","Paste straight into reports"))+"</span></h2>"+
       '<div class="rp-sec"><div class="rp-h"><b>'+esc(TT("결산 요약","Financial summary"))+'</b><button type="button" class="btn-sm" data-rp="tsv">'+esc(TT("표 복사","Copy table"))+"</button></div>"+tb.h+"</div>"+
       '<div class="rp-sec"><div class="rp-h"><b>'+esc(TT("성장 · 마진","Growth · margin"))+'</b><button type="button" class="btn-sm" data-rp="png">PNG</button></div><div id="rpCh" class="rp-ch"></div></div>'+
+      '<div class="rp-sec rp-two"><div><div class="rp-h"><b>'+esc(TT("설비투자 사이클","Capex cycle"))+'</b><button type="button" class="btn-sm" data-rp="pngcx">PNG</button></div>'+(RP.cxH=capexHtml(D,tb.u)).h+'</div><div><div class="rp-h"><b>'+esc(TT("경쟁 위치","Peer positioning"))+'</b><button type="button" class="btn-sm" data-rp="pngpe">PNG</button></div>'+(RP.peH=peersHtml(D)).h+"</div></div>"+
       '<div class="rp-sec"><div class="rp-h"><b>'+esc(TT("목표주가 산출","Target price"))+"</b></div>"+target(D,tb.u)+"</div>";
-    try{chart(D,tb.u)}catch(e){console.warn("rp chart",e)}
+    try{chart(D,tb.u)}catch(e){console.warn("rp chart",e)}try{if(RP.cxH.ok)capexChart()}catch(e){console.warn("rp cx",e)}try{if(RP.peH.ok)peersChart()}catch(e){console.warn("rp pe",e)}
   }
   var h0=cxHvRender;cxHvRender=function(){var r=h0.apply(this,arguments);try{render()}catch(e){console.warn("rp",e)}return r};try{window.cxHvRender=cxHvRender}catch(e){}
-  window.addEventListener("resize",function(){try{RP.ch&&RP.ch.resize()}catch(e){}});
+  window.addEventListener("resize",function(){[RP.ch,RP.chCx,RP.chPe].forEach(function(c){try{c&&c.resize()}catch(e){}})});
   var s=document.createElement("style");s.textContent=
     "#coRpCard{grid-column:1 / -1!important;max-width:none!important;width:auto!important;justify-self:stretch!important}#coRpCard .rp-sec+.rp-sec{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--border) 70%,transparent)}#coRpCard .rp-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}#coRpCard .rp-h b{font-size:14px}#coRpCard .rp-h .btn-sm{margin-left:auto}"+
     "#coRpCard .rp-t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed}#coRpCard .rp-t th,#coRpCard .rp-t td{padding:6px 8px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent)}#coRpCard .rp-t th:first-child,#coRpCard .rp-t td:first-child{text-align:left;width:34%}"+
     "#coRpCard .rp-t thead th{border-bottom:1.5px solid var(--text-sub);font-weight:700}#coRpCard .rp-t .f{color:var(--primary,#3651c9)}#coRpCard .rp-tp tr.sum td{font-weight:600;border-top:1.5px solid var(--text-sub)}#coRpCard .rp-tp .up{color:var(--up,#e5484d)}#coRpCard .rp-tp .dn{color:var(--dn,#3b82f6)}"+
-    "#coRpCard .rp-src{margin:6px 0 0;font-size:11.5px;color:var(--text-sub)}#coRpCard .rp-ch{height:280px;width:100%}#coRpCard .rp-txt{display:flex;gap:10px;align-items:flex-start;margin-top:10px}#coRpCard .rp-txt p{margin:0;flex:1;font-size:13.5px;line-height:1.75}"+
+    "#coRpCard .rp-src{margin:6px 0 0;font-size:11.5px;color:var(--text-sub)}#coRpCard .rp-ch{height:280px;width:100%}#coRpCard .rp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}@media(max-width:900px){#coRpCard .rp-two{grid-template-columns:minmax(0,1fr)}}#coRpCard .rp-txt{display:flex;gap:10px;align-items:flex-start;margin-top:10px}#coRpCard .rp-txt p{margin:0;flex:1;font-size:13.5px;line-height:1.75}"+
     "@media(max-width:700px){#coRpCard .rp-t{font-size:11.5px}#coRpCard .rp-t th,#coRpCard .rp-t td{padding:5px 4px}#coRpCard .rp-t th:first-child,#coRpCard .rp-t td:first-child{width:30%}}";
   document.head.appendChild(s);
 })();
