@@ -4082,13 +4082,22 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   var cvs=document.createElement("canvas").getContext("2d");
   var mw=function(t,f){cvs.font=f;return cvs.measureText(String(t)).width};
   var FONT=typeof CV_FONT!=="undefined"?CV_FONT:"Pretendard,sans-serif";
-  function post(C){
+  function post(C,V){
     var el=$(C.id);if(!el)return;var inst=echarts.getInstanceByDom(el);if(!inst)return;
     var bb=document.documentElement.getAttribute("data-skin")==="bb",dk=document.documentElement.getAttribute("data-theme")==="dark";
     var o=inst.getOption(),S=o.series||[],P=S[2]&&S[2].data||[];if(!P.length)return;
     var PAL=dk?DP:LP,col=function(p){var cc=p.d&&p.d.top&&p.d.top.cc;return cc&&PAL[cc]||PAL.OT};
     var cur=typeof mkVcSmCur==="function"?mkVcSmCur(C):null,w=el.clientWidth||400,H=el.clientHeight||380,wide=w>=760;
+    var box=el.parentNode,pw=box&&box.clientWidth||w;wide=pw>=760;
     var mode="in";try{mode=LSX.getItem("safe_vcs_lab")==="list"?"list":"in"}catch(e){}if(!wide)mode="list";
+    try{var hd=box.querySelector(":scope>.mk-smile-h")||null,tgs=[].slice.call(box.querySelectorAll(".vcs-tog")),tg=tgs.filter(function(t){return hd&&hd.contains(t)})[0]||tgs[0]||null;
+      tgs.forEach(function(t){if(t!==tg)t.remove()});
+      if(wide){if(!tg){tg=document.createElement("div");tg.className="vcs-tog"}
+        tg.innerHTML="<span>"+esc(T("단계 이름","Labels"))+'</span><div class="mode-seg q-seg">'+[["list",T("아래 목록","List")],["in",T("차트 안","On chart")]].map(function(x){return'<button type="button" class="'+(x[0]===mode?"on":"")+'" data-m="'+x[0]+'">'+esc(x[1])+"</button>"}).join("")+"</div>";
+        tg.onclick=function(ev){var bt=ev.target.closest&&ev.target.closest("button[data-m]");if(!bt)return;try{LSX.setItem("safe_vcs_lab",bt.getAttribute("data-m"))}catch(e){}mkVcSmileDraw(V,C)};
+        if(hd&&tg.parentNode!==hd){var jb=[].filter.call(hd.querySelectorAll("button"),function(b){return/JPG/.test(b.textContent)})[0];if(jb&&jb.parentNode===hd)hd.insertBefore(tg,jb);else hd.appendChild(tg)}}
+      else if(tg)tg.remove();
+      var was=box.classList.contains("vcs-in");box.classList.toggle("vcs-in",mode==="in");if(was!==(mode==="in")){inst.resize();w=el.clientWidth||w}}catch(e){}
     try{if(mode==="in"&&!el.__smH&&H<430){el.__smH=el.style.height||"-";el.style.height="440px";inst.resize();H=440}else if(mode!=="in"&&el.__smH){el.style.height=el.__smH==="-"?"":el.__smH;el.__smH=null;inst.resize()}}catch(e){}
     var ser=[];
     if(!bb){
@@ -4147,13 +4156,13 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     S2.push({id:"smLead3",type:"lines",coordinateSystem:"cartesian2d",xAxisIndex:0,yAxisIndex:0,data:leads,silent:true,z:3,animation:false,lineStyle:{color:lc,width:1}});
     for(var k=0;k<S2.length;k++)if(!S2[k])S2[k]={};
     inst.setOption({__bbRaw:1,series:S2});
-    try{el.parentNode.classList.toggle("vcs-in",mode==="in")}catch(e){}
+    
   }
   var d0=mkVcSmileDraw;
-  mkVcSmileDraw=function(V,C){var r=d0.apply(this,arguments);try{post(C||VC_SM_MAP)}catch(e){console.warn("sm3",e)}return r};
-  mkVcSmileDraw.__sm3=1;window.__sm3v=4;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
+  mkVcSmileDraw=function(V,C){var r=d0.apply(this,arguments);try{post(C||VC_SM_MAP,V)}catch(e){console.warn("sm3",e)}return r};
+  mkVcSmileDraw.__sm3=1;window.__sm3v=5;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
 })();
-try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.vcs-in>.vcs-rk{display:none!important}";document.head.appendChild(st0)}catch(e){}
+try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.vcs-in>.vcs-rk{display:none!important}.mk-smile.vcs-in{grid-template-columns:minmax(0,1fr)!important}.mk-smile.vcs-in>.mk-smile-ch{grid-column:1/-1!important}.mk-smile-h>.vcs-tog{display:inline-flex;align-items:center;gap:8px;margin:0 10px 0 auto;font-size:12px;color:var(--text-sub)}.mk-smile-h>.vcs-tog+button{margin-left:0}";document.head.appendChild(st0)}catch(e){}
 /* rel: 주가 vs 지수 (보고서용 미니 차트) */
 (function(){
   if(window.__relMini)return;window.__relMini=1;
