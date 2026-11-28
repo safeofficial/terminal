@@ -4121,9 +4121,12 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
         var q=px(p.value);if(!q)return;
         var bw=Math.max(mw(nm,"700 12.5px "+nf),s2?mw(s2,"500 11px "+nf)+12:0)+14,bh=s2?38:22;
         var best=null;
-        for(var st=0;st<14;st++){var dy=22+st*14;[-1,1].forEach(function(sd){[0,36,-36,72,-72,120,-120,180,-180,250].forEach(function(dx){
+        for(var pass=0;pass<2&&!best;pass++)for(var st=0;st<18;st++){var dy=22+st*14;[-1,1].forEach(function(sd){[0,36,-36,72,-72,120,-120,180,-180,250,-250,330,420].forEach(function(dx){
           var cx=q[0]+dx,cy=sd<0?q[1]-dy-bh/2:q[1]+dy+bh/2,r=[cx-bw/2-3,cy-bh/2-3,cx+bw/2+3,cy+bh/2+3];
-          if(r[0]<L||r[2]>R||r[1]<T||r[3]>B)return;var cost=dy+Math.abs(dx)*.75;if(best&&cost>=best.c)return;if(hit(r))return;var sg=lead(q,r,sd);if(BX.some(function(b2){return segBox(sg[0],sg[1],b2)}))return;if(LS.some(function(z){return segBox(z[0],z[1],r)}))return;LS.forEach(function(z){if(xs(sg[0],sg[1],z[0],z[1]))cost+=90});if(best&&cost>=best.c)return;best={c:cost,x:cx,y:cy,sd:sd,r:r,sg:sg}})})}
+          if(r[0]<L||r[2]>R||r[1]<T||r[3]>B)return;var cost=dy+Math.abs(dx)*.75;if(best&&cost>=best.c)return;if(hit(r))return;var sg=lead(q,r,sd);
+          if(pass===0){if(BX.some(function(b2){return segBox(sg[0],sg[1],b2)}))return;if(LS.some(function(z){return segBox(z[0],z[1],r)}))return}
+          else{BX.forEach(function(b2){if(segBox(sg[0],sg[1],b2))cost+=200});LS.forEach(function(z){if(segBox(z[0],z[1],r))cost+=200})}
+          LS.forEach(function(z){if(xs(sg[0],sg[1],z[0],z[1]))cost+=90});if(best&&cost>=best.c)return;best={c:cost,x:cx,y:cy,sd:sd,r:r,sg:sg}})})}
         if(!best)return;
         OB.push(best.r);BX.push(best.r);LS.push(best.sg);
         var on=p.st===cur,dcol=bb?"#fb8b1e":col(p);
