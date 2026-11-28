@@ -4123,7 +4123,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
       var lead=function(q,r,sd){var ex=Math.max(r[0]+8,Math.min(r[2]-8,q[0])),ey=sd<0?r[3]-3:r[1]+3,ang=Math.atan2(ey-q[1],ex-q[0]);return[[q[0]+Math.cos(ang)*12,q[1]+Math.sin(ang)*12],[ex,ey]]};
       var hit=function(r){for(var i=0;i<OB.length;i++){var o2=OB[i];if(o2[0]<r[2]&&o2[2]>r[0]&&o2[1]<r[3]&&o2[3]>r[1])return true}return false};
       var ink=bb?"#fb8b1e":dk?"#f0f2f9":"#1b2233",sub=bb?"#c9c9c9":dk?"#a6aec0":"#5d6678",onC=bb?"#ffffff":dk?"#8fa6ff":"#3651c9";
-      var nf=bb&&typeof BB_MONO!=="undefined"?BB_MONO:FONT;
+      var BF=getComputedStyle(document.body).fontFamily||FONT,nf=bb&&typeof BB_MONO!=="undefined"?BB_MONO:BF;
       var ord=P.map(function(p,i){return i}).filter(function(i){var x=P[i].d||{};return x.S&&x.S[1]}).sort(function(a,b){return P[a].value[0]-P[b].value[0]});
       var cl=function(v){return String(v).replace(/[{}|]/g,"")};
       ord.forEach(function(i){
@@ -4156,13 +4156,13 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     S2.push({id:"smLab3",type:"scatter",xAxisIndex:0,yAxisIndex:0,data:labs,z:6,silent:true,animation:false,labelLayout:{hideOverlap:false}});
     S2.push({id:"smLead3",type:"lines",coordinateSystem:"cartesian2d",xAxisIndex:0,yAxisIndex:0,data:leads,silent:true,z:3,animation:false,lineStyle:{color:lc,width:1}});
     for(var k=0;k<S2.length;k++)if(!S2[k])S2[k]={};
-    var opt3={__bbRaw:1,series:S2};if(!bb&&(o.xAxis||[]).length>1)opt3.xAxis=[{},{axisLabel:{fontFamily:FONT,fontWeight:600,fontSize:12.5,color:dk?"#c3cad9":"#3c4660"}}];
+    var opt3={__bbRaw:1,series:S2};if(!bb&&(o.xAxis||[]).length>1)opt3.xAxis=[{},{axisLabel:{fontFamily:getComputedStyle(document.body).fontFamily||FONT,fontWeight:600,fontSize:12.5,color:dk?"#c3cad9":"#3c4660"}}];
     inst.setOption(opt3);
     
   }
   var d0=mkVcSmileDraw;
   mkVcSmileDraw=function(V,C){var r=d0.apply(this,arguments);try{post(C||VC_SM_MAP,V)}catch(e){console.warn("sm3",e)}return r};
-  mkVcSmileDraw.__sm3=1;window.__sm3v=11;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
+  mkVcSmileDraw.__sm3=1;window.__sm3v=12;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
 })();
 try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.vcs-in>.vcs-rk{display:none!important}.mk-smile.vcs-in{grid-template-columns:minmax(0,1fr)!important}.mk-smile.vcs-in>.mk-smile-ch{grid-column:1/-1!important}.mk-smile-h>.vcs-tog{display:inline-flex;align-items:center;gap:8px;margin:0 10px 0 auto;font-size:12px;color:var(--text-sub)}.mk-smile-h>.vcs-tog+button{margin-left:0}";document.head.appendChild(st0)}catch(e){}
 /* rel: 주가 vs 지수 (보고서용 미니 차트) */
