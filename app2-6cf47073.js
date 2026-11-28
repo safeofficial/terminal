@@ -4098,7 +4098,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
         if(hd&&tg.parentNode!==hd){var jb=[].filter.call(hd.querySelectorAll("button"),function(b){return/JPG/.test(b.textContent)})[0];if(jb&&jb.parentNode===hd)hd.insertBefore(tg,jb);else hd.appendChild(tg)}}
       else if(tg)tg.remove();
       var was=box.classList.contains("vcs-in");box.classList.toggle("vcs-in",mode==="in");if(was!==(mode==="in")){inst.resize();w=el.clientWidth||w}}catch(e){}
-    try{if(mode==="in"&&!el.__smH&&H<430){el.__smH=el.style.height||"-";el.style.height="440px";inst.resize();H=440}else if(mode!=="in"&&el.__smH){el.style.height=el.__smH==="-"?"":el.__smH;el.__smH=null;inst.resize()}}catch(e){}
+    try{if(mode==="in"&&!el.__smH&&H<430){el.__smH=el.style.height||"-";el.style.setProperty("height","440px","important");inst.resize();H=440}else if(mode!=="in"&&el.__smH){el.style.removeProperty("height");if(el.__smH!=="-")el.style.height=el.__smH;el.__smH=null;inst.resize()}}catch(e){}
     var ser=[];
     if(!bb){
       var dots=P.map(function(p){var q=Object.assign({},p),c=col(p),on=p.st===cur;
@@ -4133,7 +4133,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
         var best=null;
         for(var pass=0;pass<2&&!best;pass++)for(var st=0;st<18;st++){var dy=22+st*14;[-1,1].forEach(function(sd){[0,36,-36,72,-72,120,-120,180,-180,250,-250,330,420].forEach(function(dx){
           var cx=q[0]+dx,cy=sd<0?q[1]-dy-bh/2:q[1]+dy+bh/2,r=[cx-bw/2-3,cy-bh/2-3,cx+bw/2+3,cy+bh/2+3];
-          if(r[0]<L||r[2]>R||r[1]<TOP||r[3]>B)return;var cost=dy+Math.abs(dx)*.75;if(best&&cost>=best.c)return;if(hit(r))return;var sg=lead(q,r,sd);
+          if(r[0]<L||r[2]>R||r[1]<TOP||r[3]>B)return;var cost=dy+Math.abs(dx)*1.3;if(best&&cost>=best.c)return;if(hit(r))return;var sg=lead(q,r,sd);
           if(pass===0){if(BX.some(function(b2){return segBox(sg[0],sg[1],b2)}))return;if(LS.some(function(z){return segBox(z[0],z[1],r)}))return}
           else{BX.forEach(function(b2){if(segBox(sg[0],sg[1],b2))cost+=200});LS.forEach(function(z){if(segBox(z[0],z[1],r))cost+=200})}
           LS.forEach(function(z){if(xs(sg[0],sg[1],z[0],z[1]))cost+=90});if(best&&cost>=best.c)return;best={c:cost,x:cx,y:cy,sd:sd,r:r,sg:sg}})})}
@@ -4160,7 +4160,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   }
   var d0=mkVcSmileDraw;
   mkVcSmileDraw=function(V,C){var r=d0.apply(this,arguments);try{post(C||VC_SM_MAP,V)}catch(e){console.warn("sm3",e)}return r};
-  mkVcSmileDraw.__sm3=1;window.__sm3v=6;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
+  mkVcSmileDraw.__sm3=1;window.__sm3v=7;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
 })();
 try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.vcs-in>.vcs-rk{display:none!important}.mk-smile.vcs-in{grid-template-columns:minmax(0,1fr)!important}.mk-smile.vcs-in>.mk-smile-ch{grid-column:1/-1!important}.mk-smile-h>.vcs-tog{display:inline-flex;align-items:center;gap:8px;margin:0 10px 0 auto;font-size:12px;color:var(--text-sub)}.mk-smile-h>.vcs-tog+button{margin-left:0}";document.head.appendChild(st0)}catch(e){}
 /* rel: 주가 vs 지수 (보고서용 미니 차트) */
