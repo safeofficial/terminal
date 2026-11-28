@@ -60,9 +60,9 @@
       h+='<g data-n="'+n.id+'" transform="translate('+n.x+","+n.y+')" style="cursor:'+(VE.link?"crosshair":"move")+'">';
       h+='<rect width="'+n.w+'" height="'+NH+'" rx="8" fill="'+card+'" stroke="'+(on||la?hi:bd)+'" stroke-width="'+(on||la?2:1)+'"/>';
       h+='<rect width="4" height="'+NH+'" rx="2" fill="'+E(n.col)+'"/>';
-      h+='<text x="14" y="23" font-size="14" font-weight="700" fill="'+tx+'">'+E(cut(n.t1,n.w,14))+"</text>";
-      if(n.t2)h+='<text x="14" y="43" font-size="12" fill="'+sub+'">'+E(cut(n.t2,n.w,11.5))+"</text>";
-      if(n.t3)h+='<text x="14" y="62" font-size="11.5" fill="'+sub2+'">'+E(cut(n.t3,n.w,11))+"</text>";
+      /* 비어 있는 줄은 빼고 남은 줄을 칸 높이에 고르게 (가운데가 비지 않게) */
+      var LN=[[n.t1,15.5,700,tx,15],[n.t2,13,500,sub,12.5],[n.t3,12.5,400,sub2,12]].filter(function(q){return String(q[0]||"").trim()}),YS=LN.length===1?[43]:LN.length===2?[32,54]:[25,46,65];
+      LN.forEach(function(q,i){h+='<text x="14" y="'+YS[i]+'" font-size="'+q[1]+'" font-weight="'+q[2]+'" fill="'+q[3]+'">'+E(cut(q[0],n.w,q[4]))+"</text>"});
       if(!forExport)h+='<circle data-h="'+n.id+'" cx="'+n.w+'" cy="'+NH/2+'" r="7" fill="'+hi+'" stroke="'+card+'" stroke-width="2" style="cursor:crosshair"><title>'+E(TT("끌어서 다른 칸에 놓으면 화살표","Drag to another box to connect"))+'</title></circle>';
       h+="</g>"});
     if(!forExport&&VE.ld){var a0=nd(VE.ld.a);if(a0)h+='<path d="M'+(a0.x+a0.w)+","+(a0.y+NH/2)+" L"+VE.ld.x+","+VE.ld.y+'" stroke="'+hi+'" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#veAH)"/>'}
