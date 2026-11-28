@@ -3882,7 +3882,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   }
   function render(){
     var pane=document.getElementById("coPane-fin"),hv=pane&&pane.querySelector("#cxHvCard");if(!pane||!hv)return;
-    var c=document.getElementById("coRpCard");if(c&&!pane.contains(c)){c.remove();c=null}if(c&&c.previousElementSibling!==hv)hv.parentNode.insertBefore(c,hv.nextSibling);if(!c){c=document.createElement("div");c.id="coRpCard";c.className="card rp";hv.parentNode.insertBefore(c,hv.nextSibling);
+    var c=document.getElementById("coRpCard");if(c&&!pane.contains(c)){c.remove();c=null}if(c&&c.previousElementSibling!==hv)hv.parentNode.insertBefore(c,hv.nextSibling);if(!c){c=document.createElement("div");c.id="coRpCard";c.className="card rp";hv.parentNode.insertBefore(c,hv.nextSibling);c.style.gridColumn="1 / -1";
       c.addEventListener("click",function(e){var b=e.target.closest("[data-rp]");if(!b)return;var a=b.getAttribute("data-rp");
         if(a==="tsv"||a==="txt"){var s=a==="tsv"?RP.tsv:RP.txt;try{navigator.clipboard.writeText(s).then(function(){b.textContent=TT("복사됨","Copied");setTimeout(function(){render()},1200)})}catch(x){}}
         if(a==="png"&&RP.ch){var u2=RP.ch.getDataURL({type:"png",pixelRatio:3,backgroundColor:"#ffffff"});var l=document.createElement("a");l.href=u2;l.download=((co&&co.name)||"chart")+"_"+TT("실적","earnings")+".png";document.body.appendChild(l);l.click();l.remove()}})}
@@ -3897,7 +3897,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   var h0=cxHvRender;cxHvRender=function(){var r=h0.apply(this,arguments);try{render()}catch(e){console.warn("rp",e)}return r};try{window.cxHvRender=cxHvRender}catch(e){}
   window.addEventListener("resize",function(){try{RP.ch&&RP.ch.resize()}catch(e){}});
   var s=document.createElement("style");s.textContent=
-    "#coRpCard .rp-sec+.rp-sec{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--border) 70%,transparent)}#coRpCard .rp-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}#coRpCard .rp-h b{font-size:14px}#coRpCard .rp-h .btn-sm{margin-left:auto}"+
+    "#coRpCard{grid-column:1 / -1!important}#coRpCard .rp-sec+.rp-sec{margin-top:18px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--border) 70%,transparent)}#coRpCard .rp-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}#coRpCard .rp-h b{font-size:14px}#coRpCard .rp-h .btn-sm{margin-left:auto}"+
     "#coRpCard .rp-t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed}#coRpCard .rp-t th,#coRpCard .rp-t td{padding:6px 8px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent)}#coRpCard .rp-t th:first-child,#coRpCard .rp-t td:first-child{text-align:left;width:34%}"+
     "#coRpCard .rp-t thead th{border-bottom:1.5px solid var(--text-sub);font-weight:700}#coRpCard .rp-t .f{color:var(--primary,#3651c9)}#coRpCard .rp-tp tr.sum td{font-weight:600;border-top:1.5px solid var(--text-sub)}#coRpCard .rp-tp .up{color:var(--up,#e5484d)}#coRpCard .rp-tp .dn{color:var(--dn,#3b82f6)}"+
     "#coRpCard .rp-src{margin:6px 0 0;font-size:11.5px;color:var(--text-sub)}#coRpCard .rp-ch{height:280px;width:100%}#coRpCard .rp-txt{display:flex;gap:10px;align-items:flex-start;margin-top:10px}#coRpCard .rp-txt p{margin:0;flex:1;font-size:13.5px;line-height:1.75}"+
