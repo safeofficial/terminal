@@ -4101,8 +4101,9 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     var labs=[],leads=[];
     if(mode==="in"){
       var px=function(v){return inst.convertToPixel({xAxisIndex:0,yAxisIndex:0},v)},dc=function(v){return inst.convertFromPixel({xAxisIndex:0,yAxisIndex:0},v)};
-      var b0=px([0,0]),b1=px([1,100]);if(!b0||!b1)return;
-      var L=Math.min(b0[0],b1[0])+4,R=Math.max(b0[0],b1[0])-4,T=26,B=b0[1]-6;
+      var xa=(o.xAxis||[])[0]||{},ya=(o.yAxis||[])[0]||{},x0=xa.min!=null?+xa.min:-.5,x1=xa.max!=null?+xa.max:4.5,y0=ya.min!=null?+ya.min:0,y1=ya.max!=null?+ya.max:126;
+      var b0=px([x0,y0]),b1=px([x1,y1]);if(!b0||!b1)return;
+      var L=Math.min(b0[0],b1[0])+4,R=Math.max(b0[0],b1[0])-4,T=Math.max(22,Math.min(b0[1],b1[1])+20),B=Math.max(b0[1],b1[1])-6;
       var OB=[];
       P.forEach(function(p){var q=px(p.value);if(q)OB.push([q[0]-14,q[1]-14,q[0]+14,q[1]+14])});
       var cd=S[0]&&S[0].data||[],prev=null;
@@ -4126,7 +4127,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
         var on=p.st===cur,dcol=bb?"#fb8b1e":col(p);
         var fm="{n|"+cl(nm)+"}"+(s2?"\n{d|}{s|"+cl(s2)+"}":"");
         var cen=dc([best.x,best.y]);if(!cen)return;
-        labs.push({value:cen,symbol:"circle",symbolSize:1,itemStyle:{opacity:0},label:{show:true,position:"inside",align:"center",verticalAlign:"middle",formatter:fm,
+        labs.push({value:cen,symbol:"circle",symbolSize:1,itemStyle:{opacity:0},label:{__keep:1,show:true,position:"inside",align:"center",verticalAlign:"middle",formatter:fm,
           backgroundColor:bb?"#000":dk?"rgba(22,26,40,.9)":"rgba(255,255,255,.94)",borderColor:on?onC:bb?"#3a3a3a":dk?"rgba(255,255,255,.14)":"rgba(30,45,90,.14)",borderWidth:on?1.5:1,borderRadius:bb?0:7,padding:[4,7],
           shadowBlur:bb?0:8,shadowColor:dk?"rgba(0,0,0,.35)":"rgba(25,35,70,.10)",shadowOffsetY:bb?0:2,
           rich:{n:{color:on?onC:ink,fontSize:12.5,fontWeight:700,fontFamily:nf,lineHeight:17},s:{color:sub,fontSize:11,fontWeight:500,fontFamily:nf,lineHeight:15,padding:[0,0,0,5]},d:{width:7,height:7,borderRadius:bb?0:4,backgroundColor:dcol}}}});
@@ -4141,12 +4142,13 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     S2.push({id:"smLead3",type:"lines",coordinateSystem:"cartesian2d",xAxisIndex:0,yAxisIndex:0,data:leads,silent:true,z:3,animation:false,lineStyle:{color:lc,width:1}});
     for(var k=0;k<S2.length;k++)if(!S2[k])S2[k]={};
     inst.setOption({__bbRaw:1,series:S2});
-    try{var key2=el.__vkey;if(key2&&mode==="in"){key2.style.display="none";var rt=key2.previousElementSibling;if(rt&&rt.classList.contains("vcs-rk"))rt.style.display="none"}}catch(e){}
+    try{el.parentNode.classList.toggle("vcs-in",mode==="in")}catch(e){}
   }
   var d0=mkVcSmileDraw;
   mkVcSmileDraw=function(V,C){var r=d0.apply(this,arguments);try{post(C||VC_SM_MAP)}catch(e){console.warn("sm3",e)}return r};
   mkVcSmileDraw.__sm3=1;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
 })();
+try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.vcs-in>.vcs-rk{display:none!important}";document.head.appendChild(st0)}catch(e){}
 /* rel: 주가 vs 지수 (보고서용 미니 차트) */
 (function(){
   if(window.__relMini)return;window.__relMini=1;
@@ -4154,7 +4156,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   var IX=[["^KS11","KOSPI","코스피"],["^KQ11","KOSDAQ","코스닥"],["^GSPC","S&P 500","S&P 500"],["^IXIC","NASDAQ","나스닥"],["^DJI","Dow Jones","다우존스"],["^SOX","PHLX Semiconductor","필라델피아 반도체"],["^N225","Nikkei 225","닛케이 225"],["^TWII","TAIEX","대만 가권"],["^HSI","Hang Seng","항셍"],["000001.SS","Shanghai Comp.","상해 종합"],["^STOXX50E","Euro Stoxx 50","유로스톡스 50"]];
   var PER=[["3M",TT("3개월","3M"),91],["6M",TT("6개월","6M"),182],["1Y",TT("1년","1Y"),365],["2Y",TT("2년","2Y"),730],["3Y",TT("3년","3Y"),1095],["5Y",TT("5년","5Y"),1825],["YTD","YTD",0]];
   var C1=["#1f2a5c","#2f5bd3","#0f766e","#9f1239","#111827"],C2=["#9aa3b5","#c4c9d4","#64748b","#6d8fc9","#b08968"];
-  var ST={ix:null,per:"1Y",c1:C1[0],c2:C2[0],area:1};
+  var ST={ix:null,per:"1Y",c1:C1[0],c2:C2[0],area:1,ar:"43"};
   try{var sv=JSON.parse(LSX.getItem("safe_rel_v1")||"null");if(sv)Object.assign(ST,sv)}catch(e){}
   var save=function(){try{LSX.setItem("safe_rel_v1",JSON.stringify(ST))}catch(e){}};
   var CACHE={},inst=null,last=null;
@@ -4193,14 +4195,15 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     if(!inst){box.innerHTML="";inst=echarts.init(box,null,{renderer:"canvas"})}
     var F=typeof CV_FONT!=="undefined"?CV_FONT:"Pretendard,sans-serif",nm=last.nm,ixn=ixName(last.ix);
     var hex=function(c,a){var m=/^#?([0-9a-f]{6})$/i.exec(c);if(!m)return c;var n=parseInt(m[1],16);return"rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")"};
-    var endL=function(c,v){return{show:true,formatter:function(){return v.toFixed(1)},color:"#fff",backgroundColor:c,padding:[2,5],borderRadius:3,fontSize:10.5,fontWeight:700,fontFamily:F,distance:4}};
+    var endL=function(c,v){return{__keep:1,show:true,formatter:function(){return v.toFixed(1)},color:"#fff",backgroundColor:c,padding:[2,5],borderRadius:3,fontSize:10.5,fontWeight:700,fontFamily:F,distance:5,textBorderWidth:0,textShadowBlur:0,textBorderColor:"transparent"}};
+    var bw2=box.clientWidth||440;box.style.height=Math.round(bw2*(ST.ar==="21"?.5:.75))+"px";
     inst.setOption({__bbRaw:1,animation:false,backgroundColor:"#ffffff",textStyle:{fontFamily:F},
-      grid:{left:8,right:50,top:34,bottom:24,containLabel:false},
-      legend:{show:true,left:6,top:4,itemWidth:14,itemHeight:2,icon:"rect",itemGap:14,textStyle:{color:"#1f2533",fontSize:11.5,fontWeight:600,fontFamily:F},data:[nm,ixn]},
+      grid:{left:34,right:48,top:34,bottom:24,containLabel:false},
+      legend:{show:true,left:28,top:4,itemWidth:14,itemHeight:2,icon:"rect",itemGap:14,textStyle:{color:"#1f2533",fontSize:11.5,fontWeight:600,fontFamily:F,textBorderWidth:0},data:[nm,ixn]},
       title:{show:true,right:6,top:5,text:TT("기간 시작 = 100","Rebased = 100"),textStyle:{color:"#8a90a0",fontSize:10,fontWeight:500,fontFamily:F}},
       tooltip:{trigger:"axis",backgroundColor:"#fff",borderColor:"#d9dde6",textStyle:{color:"#1f2533",fontSize:11.5,fontFamily:F},valueFormatter:function(v){return v==null?"-":Number(v).toFixed(1)}},
       xAxis:{type:"time",boundaryGap:false,axisLine:{lineStyle:{color:"#c7ccd6"}},axisTick:{show:false},splitLine:{show:false},axisLabel:{color:"#6b7280",fontSize:10,fontFamily:F,hideOverlap:true,formatter:function(v){return fmt(v)}},splitNumber:5},
-      yAxis:{type:"value",position:"right",scale:true,axisLine:{show:false},axisTick:{show:false},splitNumber:4,splitLine:{lineStyle:{color:"#eceef3",type:[3,3]}},axisLabel:{color:"#6b7280",fontSize:10,fontFamily:F,margin:6}},
+      yAxis:{type:"value",position:"left",scale:true,axisLine:{show:false},axisTick:{show:false},splitNumber:4,splitLine:{lineStyle:{color:"#eceef3",type:[3,3]}},axisLabel:{color:"#6b7280",fontSize:10,fontFamily:F,margin:6}},
       series:[
         {name:nm,type:"line",data:sA,showSymbol:false,z:3,lineStyle:{width:2,color:ST.c1},itemStyle:{color:ST.c1},
           areaStyle:ST.area?{origin:"start",color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:hex(ST.c1,.14)},{offset:1,color:hex(ST.c1,0)}])}:null,
@@ -4215,13 +4218,18 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     ds.forEach(function(d){var a=ret(last.a,d),b=ret(last.b,d);rows[0].push(a);rows[1].push(a!=null&&b!=null?a-b:null)});
     last.tsv="(%)\t1M\t6M\t12M\n"+rows.map(function(r){return r[0]+"\t"+r.slice(1).map(f1).join("\t")}).join("\n");
     var cls=function(v){return v==null?"":v>0?"up":v<0?"dn":""};
-    return'<table class="rp-t rel-t"><thead><tr><th>(%)</th><th>1M</th><th>6M</th><th>12M</th></tr></thead><tbody>'+rows.map(function(r){return"<tr><td>"+esc(r[0])+"</td>"+r.slice(1).map(function(v){return'<td class="'+cls(v)+'">'+f1(v)+"</td>"}).join("")+"</tr>"}).join("")+'</tbody></table><p class="rp-src">'+esc(TT("상대주가 = 종목 수익률 - ","Relative = stock − ")+ixName(last.ix)+TT(" 수익률 · 마지막 종가 기준"," return · last close"))+"</p>"}
+    var A=last.a,e=A[A.length-1],yr=A.filter(function(x){return x[0]>=e[0]-365*864e5}),hi=Math.max.apply(null,yr.map(function(x){return x[1]})),lo=Math.min.apply(null,yr.map(function(x){return x[1]}));
+    var pf=function(v){return typeof cxPx==="function"?cxPx(v,last.mk):v.toFixed(2)},dt=function(t){var d=new Date(t);return String(d.getFullYear()).slice(2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+("0"+d.getDate()).slice(-2)};
+    var pa=cut(last.a,ST.per),pb=cut(last.b,ST.per),ra=pa.length>1?(pa[pa.length-1][1]/pa[0][1]-1)*100:null,rb=pb.length>1?(pb[pb.length-1][1]/pb[0][1]-1)*100:null,pl=(PER.filter(function(x){return x[0]===ST.per})[0]||[0,""])[1];
+    var kv=[[TT("현재주가","Price")+" ("+dt(e[0])+")",pf(e[1])],[TT("52주 최고 / 최저","52w high / low"),pf(hi)+" / "+pf(lo)],[TT("현재가 / 52주 최고","Price / 52w high"),f1((e[1]/hi-1)*100)+"%"],[pl+" "+TT("수익률","return")+" ("+TT("종목","stock")+" / "+TT("지수","index")+")",f1(ra)+"% / "+f1(rb)+"%"],[pl+" "+TT("초과수익","excess"),ra!=null&&rb!=null?f1(ra-rb)+"%p":"-"]];
+    return'<table class="rp-t rel-t"><thead><tr><th>(%)</th><th>1M</th><th>6M</th><th>12M</th></tr></thead><tbody>'+rows.map(function(r){return"<tr><td>"+esc(r[0])+"</td>"+r.slice(1).map(function(v){return'<td class="'+cls(v)+'">'+f1(v)+"</td>"}).join("")+"</tr>"}).join("")+'</tbody></table><div class="rel-kv">'+kv.map(function(r){return"<div><span>"+esc(r[0])+"</span><b>"+esc(r[1])+"</b></div>"}).join("")+'</div><p class="rp-src">'+esc(TT("상대주가 = 종목 수익률 - ","Relative = stock − ")+ixName(last.ix)+TT(" 수익률 · 마지막 종가 기준"," return · last close"))+"</p>"}
   function sw(list,cur,k){return list.map(function(c){return'<button type="button" class="rel-sw'+(c.toLowerCase()===String(cur).toLowerCase()?" on":"")+'" data-rc="'+k+'" data-c="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>'}).join("")+'<label class="rel-sw rel-pk" title="'+esc(TT("직접 고르기","Custom"))+'"><input type="color" data-rk="'+k+'" value="'+cur+'"></label>'}
   function sec(){
     var S=symOf(),ix=ST.ix||defIx(S);
     return'<div class="rp-sec" id="relSec"><div class="rp-h"><b>'+esc(TT("주가 vs 지수","Price vs index"))+'</b><span class="st-hint">'+esc(TT("보고서 표지용 미니 차트","Mini chart for report cover"))+'</span><button type="button" class="btn-sm" data-rl="tsv">'+esc(TT("표 복사","Copy table"))+'</button><button type="button" class="btn-sm" data-rl="png">PNG</button></div>'+
       '<div class="rel-ctl"><label>'+esc(TT("지수","Index"))+' <select data-rl="ix">'+IX.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]===ix?" selected":"")+">"+esc(typeof isEn==="function"&&isEn()?x[1]:x[2])+"</option>"}).join("")+'</select></label>'+
-      '<div class="mode-seg q-seg rel-per">'+PER.map(function(p){return'<button type="button" class="'+(p[0]===ST.per?"on":"")+'" data-rp2="'+p[0]+'">'+esc(p[1])+"</button>"}).join("")+"</div>"+
+      '<div class="mode-seg q-seg rel-per">'+PER.map(function(p){return'<button type="button" class="'+(p[0]===ST.per?"on":"")+'" data-rp2="'+p[0]+'">'+esc(p[1])+"</button>"}).join("")+'</div></div><div class="rel-ctl">'+
+      '<div class="mode-seg q-seg"><button type="button" class="'+(ST.ar!=="21"?"on":"")+'" data-ra="43">'+esc(TT("표지용 4:3","Cover 4:3"))+'</button><button type="button" class="'+(ST.ar==="21"?"on":"")+'" data-ra="21">'+esc(TT("본문용 2:1","Body 2:1"))+"</button></div>"+
       '<span class="rel-cg"><i>'+esc(TT("종목","Stock"))+"</i>"+sw(C1,ST.c1,"c1")+'</span><span class="rel-cg"><i>'+esc(TT("지수","Index"))+"</i>"+sw(C2,ST.c2,"c2")+'</span>'+
       '<label class="rel-ar"><input type="checkbox" data-rl="area"'+(ST.area?" checked":"")+"> "+esc(TT("면 채우기","Fill"))+"</label></div>"+
       '<div class="rel-wrap"><div id="relCh" class="rel-ch"><div class="hv-wait">'+esc(TT("불러오는 중…","Loading…"))+'</div></div><div id="relTb" class="rel-tb"></div></div></div>'}
@@ -4230,7 +4238,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     if(last&&last.k===k&&last.a&&last.a.length){draw();var tb=$("relTb");if(tb)tb.innerHTML=tbl();return}
     await load([S.s,ix]);
     if((!CACHE[S.s]||!CACHE[S.s].length)&&S.alt){await load([S.alt]);if(CACHE[S.alt]&&CACHE[S.alt].length){S.s=S.alt;if(!ST.ix)ix="^KQ11";await load([ix])}}
-    last={k:S.s+"|"+ix,a:CACHE[S.s],b:CACHE[ix],nm:nmOf()||S.s,ix:ix};
+    last={k:S.s+"|"+ix,a:CACHE[S.s],b:CACHE[ix],nm:nmOf()||S.s,ix:ix,mk:S.mk};
     draw();var tb2=$("relTb");if(tb2)tb2.innerHTML=tbl();
   }
   function place(){
@@ -4239,8 +4247,9 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     var first=c.querySelector(".rp-sec");if(!first)return;
     first.insertAdjacentHTML("afterend",sec());inst=null;
     if(!c.__relEv){c.__relEv=1;
-      c.addEventListener("click",function(e){var b=e.target.closest("[data-rl],[data-rp2],[data-rc]");if(!b||!c.contains(b))return;
-        if(b.hasAttribute("data-rp2")){ST.per=b.getAttribute("data-rp2");save();[].forEach.call(c.querySelectorAll("[data-rp2]"),function(x){x.classList.toggle("on",x===b)});draw();return}
+      c.addEventListener("click",function(e){var b=e.target.closest("[data-rl],[data-rp2],[data-rc],[data-ra]");if(!b||!c.contains(b))return;
+        if(b.hasAttribute("data-rp2")){ST.per=b.getAttribute("data-rp2");save();[].forEach.call(c.querySelectorAll("[data-rp2]"),function(x){x.classList.toggle("on",x===b)});draw();var tb3=$("relTb");if(tb3)tb3.innerHTML=tbl();return}
+        if(b.hasAttribute("data-ra")){ST.ar=b.getAttribute("data-ra");save();[].forEach.call(c.querySelectorAll("[data-ra]"),function(x){x.classList.toggle("on",x===b)});draw();return}
         if(b.hasAttribute("data-rc")){var k=b.getAttribute("data-rc");ST[k]=b.getAttribute("data-c");save();[].forEach.call(c.querySelectorAll('[data-rc="'+k+'"]'),function(x){x.classList.toggle("on",x===b)});var pk=c.querySelector('input[data-rk="'+k+'"]');if(pk)pk.value=ST[k];draw();return}
         var a=b.getAttribute("data-rl");
         if(a==="png"&&inst){var u=inst.getDataURL({type:"png",pixelRatio:3,backgroundColor:"#ffffff"}),l=document.createElement("a");l.href=u;l.download=(last&&last.nm||"chart")+"_vs_"+ixName(last&&last.ix)+"_"+ST.per+".png";document.body.appendChild(l);l.click();l.remove()}
@@ -4260,11 +4269,12 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     "#relSec .rp-h .st-hint{font-size:12px;color:var(--text-sub);font-weight:500}#relSec .rp-h .btn-sm+.btn-sm{margin-left:0}"+
     "#relSec .rel-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:2px 0 10px;font-size:12.5px;color:var(--text-sub)}#relSec .rel-ctl select{font:inherit;color:var(--text);background:var(--card,#fff);border:1px solid var(--border);border-radius:6px;padding:3px 6px}"+
     "#relSec .rel-cg{display:inline-flex;align-items:center;gap:5px}#relSec .rel-cg i{font-style:normal;margin-right:2px}"+
-    "#relSec .rel-sw{all:unset;box-sizing:border-box;width:16px;height:16px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.12);position:relative;overflow:hidden}#relSec .rel-sw.on{box-shadow:0 0 0 2px var(--card,#fff),0 0 0 3.5px var(--primary,#3651c9)}"+
+    "#relSec .rel-sw{all:unset;box-sizing:border-box;width:16px;height:16px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 28%,transparent);position:relative;overflow:hidden}#relSec .rel-sw.on{box-shadow:0 0 0 2px var(--card,#fff),0 0 0 3.5px var(--primary,#3651c9)}"+
     "#relSec .rel-pk{background:conic-gradient(#e5484d,#f5a524,#30a46c,#3b82f6,#8e4ec6,#e5484d)}#relSec .rel-pk input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}"+
     "#relSec .rel-ar{display:inline-flex;align-items:center;gap:4px;cursor:pointer}"+
-    "#relSec .rel-wrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,300px);gap:20px;align-items:start}#relSec .rel-ch{height:260px;width:100%;background:#fff;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:6px;overflow:hidden}"+
+    "#relSec .rel-ctl+.rel-ctl{margin-top:-2px}#relSec .rel-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:24px;align-items:start}#relSec .rel-ch{height:300px;width:100%;background:#fff;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:6px;overflow:hidden}"+
     "#relSec .rel-t td.up{color:var(--up,#e5484d)}#relSec .rel-t td.dn{color:var(--dn,#3b82f6)}#relSec .rel-t th:first-child,#relSec .rel-t td:first-child{width:40%}"+
+    "#relSec .rel-kv{margin-top:12px;display:grid;gap:0}#relSec .rel-kv div{display:flex;justify-content:space-between;gap:12px;padding:6px 8px;font-size:13px;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent)}#relSec .rel-kv span{color:var(--text-sub)}#relSec .rel-kv b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}"+
     "@media (max-width:820px){#relSec .rel-wrap{grid-template-columns:1fr}}";
   document.head.appendChild(s);
 })();
