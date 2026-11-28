@@ -3972,7 +3972,11 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     var S=RP.seg[co&&co.cik]||{},segS=function(G){if(!G)return"";var t=G.rows.reduce(function(a,r){return a+r.v},0);return G.rows.slice(0,4).map(function(r){return r.n+" "+f1(r.v/t*100)+"%"}).join(", ")};
     var facts=[TT("회사: ","Company: ")+(co.name||""),TT("결산 요약 (탭 구분):\n","Summary:\n")+RP.tsv,RP.cxTxt||"",RP.txt||"",S.seg?TT("부문 매출 비중: ","Segment mix: ")+segS(S.seg):"",S.geo?TT("지역 매출 비중: ","Geographic mix: ")+segS(S.geo):""].filter(Boolean).join("\n");
     var q=TT("아래 자료의 숫자만 써서, 기업 분석 보고서에 그대로 넣을 한국어 문단 3개를 써줘. 순서: ① 사업 구조 ② 실적과 수익성 (성장률 · 이익률 · 설비투자) ③ 밸류에이션과 목표주가. 보고서체(~다)로, 문단마다 3~4문장. 자료에 없는 숫자는 쓰지 말고 새로 계산하거나 추측하지 마. 머리글 · 번호 · 굵게 표시 없이 문단만 빈 줄로 나눠서.\n\n","Using only the numbers below, write 3 report-ready paragraphs: (1) business mix (2) earnings & profitability (3) valuation & target. No new numbers. Paragraphs only.\n\n")+facts;
-    try{var d=await edgeCall("ai-chat",{action:"ask",messages:[{role:"user",content:q}],tab:"company",screen:"",menu:"",co:null,len:10,deep:false});RP.ai[id]=String(d&&d.answer||"").replace(/\*\*|__|^#+ ?/gm,"").trim()}catch(e){RP.ai[id]=TT("지금 문단을 쓰지 못했어요. 잠시 뒤 다시 눌러 주세요.","Could not write now. Try again.")}
+    try{var d=await edgeCall("ai-chat",{action:"ask",messages:[{role:"user",content:q}],tab:"company",screen:"",menu:"",co:null,len:10,deep:false});var tx=String(d&&d.answer||"").replace(/\*\*|__|^#+ ?/gm,"").replace(/^\s*[①②③1-3][.)]?\s*/gm,"").trim();
+      /* 보고서체(~다)로 맞추기 · 단위 띄어쓰기 · 문단이 한 덩어리면 세 문단으로 */
+      if(!isEn())tx=tx.replace(/합니다/g,"한다").replace(/됩니다/g,"된다").replace(/입니다/g,"이다").replace(/습니다/g,"다").replace(/십억달러/g,"십억 달러").replace(/백만달러/g,"백만 달러");
+      if(!/\n\s*\n/.test(tx)){var SS=tx.split(/(?<=[.!?])\s+/).filter(Boolean),k3=Math.ceil(SS.length/3);if(SS.length>=3)tx=[SS.slice(0,k3),SS.slice(k3,2*k3),SS.slice(2*k3)].filter(function(x){return x.length}).map(function(x){return x.join(" ")}).join("\n\n")}
+      RP.ai[id]=tx}catch(e){RP.ai[id]=TT("지금 문단을 쓰지 못했어요. 잠시 뒤 다시 눌러 주세요.","Could not write now. Try again.")}
     RP.aiBusy=0;render()}
   function render(){
     var pane=document.getElementById("coPane-fin"),hv=pane&&pane.querySelector("#cxHvCard");if(!pane||!hv)return;
