@@ -3904,19 +3904,19 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
     var ok=typeof CMP!=="undefined"&&CMP&&CMP.id===id&&CMP.peers&&CMP.peers.length;
     if(!ok)return{h:'<p class="rp-src">'+esc(TT("가치 평가 › 컴스에서 비교 기업을 고르면 여기에 그려져요","Pick peers in Valuation › Comps to draw them here"))+"</p>",ok:false};
     var me0=CMP.rows[id];if((!me0||me0.busy||CMP.peers.some(function(p){var r=CMP.rows[cxId(p)];return!r||r.busy}))&&!RP.cmpTry[id]){RP.cmpTry[id]=1;try{cmpLoad(false).then(function(){render()},function(){})}catch(e){}}
-    var pts=[];CMP.peers.forEach(function(p){var r=CMP.rows[cxId(p)];if(!r||r.err||r.busy)return;var x=r.rev_g,y=r.ebitda_m!=null?r.ebitda_m:r.net_m;if(x==null||y==null||!(r.mcap>0))return;pts.push({n:p.name,x:+x,y:+y,m:r.mcap,me:0})});
-    var F=D.F,rs=F.revSeries||[],L=rs.length,g=L>1&&rs[L-2]>0&&rs[L-1]!=null?(rs[L-1]/rs[L-2]-1)*100:null,N=D.N,eb=N.op!=null&&N.dep!=null?N.op+Math.abs(N.dep):null,mg=N.rev>0&&eb!=null?eb/N.rev*100:null;
-    var me1=CMP.rows[id];if(me1&&!me1.err&&!me1.busy&&me1.rev_g!=null&&(me1.ebitda_m!=null||me1.net_m!=null)&&me1.mcap>0){g=+me1.rev_g;mg=+(me1.ebitda_m!=null?me1.ebitda_m:me1.net_m)}
-    if(g!=null&&mg!=null&&D.mcap>0)pts.push({n:co.name||"",x:g,y:mg,m:D.mcap,me:1});
+    var RS=[co].concat(CMP.peers).map(function(p){var r=CMP.rows[cxId(p)];return r&&!r.err&&!r.busy&&r.rev_g!=null&&r.mcap>0?{p:p,r:r}:null}).filter(Boolean);
+    var useE=RS.length&&RS.every(function(q){return q.r.ebitda_m!=null});RP.mk=useE?"ebitda_m":"net_m";
+    var pts=[];RS.forEach(function(q){var y=q.r[RP.mk];if(y==null)return;pts.push({n:q.p===co?(co.name||""):q.p.name,x:+q.r.rev_g,y:+y,m:q.r.mcap,me:q.p===co?1:0})});
+
     if(pts.length<3)return{h:'<p class="rp-src">'+esc(TT("비교할 기업 숫자가 부족해요","Not enough peer data"))+"</p>",ok:false};
-    RP.pe=pts;return{h:'<div id="rpPe" class="rp-ch"></div><p class="rp-src">'+esc(TT("가로 = 매출 성장률 · 세로 = EBITDA 마진 · 원 크기 = 시가총액 · 강조 = 이 회사","x = revenue growth · y = EBITDA margin · size = market cap"))+"</p>",ok:true};
+    RP.pe=pts;return{h:'<div id="rpPe" class="rp-ch"></div><p class="rp-src">'+esc((RP.mk==="ebitda_m"?TT("가로 = 매출 성장률 · 세로 = EBITDA 마진 · 원 크기 = 시가총액 · 강조 = 이 회사","x = revenue growth · y = EBITDA margin · size = market cap"):TT("가로 = 매출 성장률 · 세로 = 순이익률 · 원 크기 = 시가총액 · 강조 = 이 회사","x = revenue growth · y = net margin · size = market cap")))+"</p>",ok:true};
   }
   function peersChart(){var el=document.getElementById("rpPe"),P=RP.pe;if(!el||!P||typeof echarts==="undefined")return;
     var dk=document.documentElement.getAttribute("data-theme")==="dark",tx=dk?"#c9d0de":"#3c4660",gl=dk?"rgba(255,255,255,.08)":"rgba(30,45,90,.08)",cP=dk?"rgba(139,156,247,.55)":"rgba(76,95,213,.45)",cM=dk?"#2dd4bf":"#0f9e8a";
     var mx=Math.max.apply(null,P.map(function(p){return p.m})),sz=function(m){return 14+Math.sqrt(m/mx)*46};
     var ch=echarts.getInstanceByDom(el)||echarts.init(el);RP.chPe=ch;
     ch.setOption({__bbRaw:1,animation:false,textStyle:{fontFamily:'Pretendard,"Malgun Gothic",sans-serif'},title:{text:TT("경쟁 위치 (성장 x 수익성)","Peers: growth x profitability"),left:0,top:0,textStyle:{fontSize:12.5,fontWeight:600,color:tx}},grid:{left:8,right:20,top:34,bottom:24,containLabel:true},
-      tooltip:{formatter:function(p){var d=P[p.dataIndex];return"<b>"+esc(d.n)+"</b><br>"+TT("매출 성장 ","Rev growth ")+f1(d.x)+"%<br>"+TT("EBITDA 마진 ","EBITDA margin ")+f1(d.y)+"%"}},
+      tooltip:{formatter:function(p){var d=P[p.dataIndex];return"<b>"+esc(d.n)+"</b><br>"+TT("매출 성장 ","Rev growth ")+f1(d.x)+"%<br>"+(RP.mk==="ebitda_m"?TT("EBITDA 마진 ","EBITDA margin "):TT("순이익률 ","Net margin "))+f1(d.y)+"%"}},
       xAxis:{type:"value",name:TT("매출 성장 (%)","Rev growth (%)"),nameLocation:"middle",nameGap:22,nameTextStyle:{color:tx,fontSize:11},splitLine:{lineStyle:{color:gl}},axisLabel:{color:tx,fontSize:11}},yAxis:{type:"value",splitLine:{lineStyle:{color:gl}},axisLabel:{color:tx,fontSize:11,formatter:"{value}%"}},
       series:[{type:"scatter",data:P.map(function(d){return{value:[+d.x.toFixed(1),+d.y.toFixed(1)],symbolSize:sz(d.m),itemStyle:{color:d.me?cM:cP,borderColor:d.me?(dk?"#fff":"#0b3b35"):"transparent",borderWidth:d.me?2:0},label:{show:true,position:"right",distance:6,fontSize:11,color:tx,fontWeight:d.me?700:400,formatter:String(d.n).slice(0,14)}}}),labelLayout:{hideOverlap:true}}]},true)}
   function render(){
@@ -3935,6 +3935,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
       '<div class="rp-sec"><div class="rp-h"><b>'+esc(TT("목표주가 산출","Target price"))+"</b></div>"+target(D,tb.u)+"</div>";
     try{chart(D,tb.u)}catch(e){console.warn("rp chart",e)}try{if(RP.cxH.ok)capexChart()}catch(e){console.warn("rp cx",e)}try{if(RP.peH.ok)peersChart()}catch(e){console.warn("rp pe",e)}
   }
+  if(typeof cmpRender==="function"){var cr0=cmpRender,rt=null;cmpRender=function(){var r=cr0.apply(this,arguments);clearTimeout(rt);rt=setTimeout(function(){try{if(document.getElementById("coRpCard"))render()}catch(e){}},300);return r};try{window.cmpRender=cmpRender}catch(e){}}
   var h0=cxHvRender;cxHvRender=function(){var r=h0.apply(this,arguments);try{render()}catch(e){console.warn("rp",e)}return r};try{window.cxHvRender=cxHvRender}catch(e){}
   window.addEventListener("resize",function(){[RP.ch,RP.chCx,RP.chPe].forEach(function(c){try{c&&c.resize()}catch(e){}})});
   var s=document.createElement("style");s.textContent=
