@@ -3687,7 +3687,9 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
       h+='<text x="14" y="23" font-size="14" font-weight="700" fill="'+tx+'">'+E(cut(n.t1,n.w,14))+"</text>";
       if(n.t2)h+='<text x="14" y="43" font-size="12" fill="'+sub+'">'+E(cut(n.t2,n.w,11.5))+"</text>";
       if(n.t3)h+='<text x="14" y="62" font-size="11.5" fill="'+sub2+'">'+E(cut(n.t3,n.w,11))+"</text>";
+      if(!forExport)h+='<circle data-h="'+n.id+'" cx="'+n.w+'" cy="'+NH/2+'" r="7" fill="'+hi+'" stroke="'+card+'" stroke-width="2" style="cursor:crosshair"><title>'+E(TT("끌어서 다른 칸에 놓으면 화살표","Drag to another box to connect"))+'</title></circle>';
       h+="</g>"});
+    if(!forExport&&VE.ld){var a0=nd(VE.ld.a);if(a0)h+='<path d="M'+(a0.x+a0.w)+","+(a0.y+NH/2)+" L"+VE.ld.x+","+VE.ld.y+'" stroke="'+hi+'" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#veAH)"/>'}
     return h+"</svg>";
   }
   function side(){
@@ -3707,9 +3709,10 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
       '<button type="button" class="btn-sm ve-del" data-act="del">'+E(TT("이 화살표 삭제","Delete arrow"))+"</button>"}
     else el.innerHTML='<div class="ve-st">'+E(TT("사용법","How to"))+'</div><ul class="ve-help"><li>'+E(TT("칸을 끌어서 옮기기","Drag boxes to move"))+"</li><li>"+E(TT("칸을 누르면 글자 · 색 고치기","Click a box to edit"))+"</li><li>"+E(TT("'화살표 잇기'를 켜고 칸 두 개를 차례로 누르기","Turn on Connect, then click two boxes"))+"</li><li>"+E(TT("화살표를 누르면 이름표 · 점선 · 삭제","Click an arrow to edit"))+"</li><li>"+E(TT("Delete 키로 고른 것 삭제","Delete key removes selection"))+"</li></ul>";
   }
-  function draw(){var c=document.getElementById("veCv");if(c)c.innerHTML=svg(false);var b=document.getElementById("veLink");if(b)b.classList.toggle("on",VE.link);side();if(document.getElementById("veSug"))sug("")}
+  function draw(){var c=document.getElementById("veCv");if(c)c.innerHTML=svg(false);var b=document.getElementById("veLink");if(b){b.classList.toggle("on",VE.link);b.textContent=VE.link?(VE.linkA?TT("이어질 칸을 누르세요","Click target box"):TT("시작 칸을 누르세요","Click start box")):TT("화살표 잇기","Connect")}side();if(document.getElementById("veSug"))sug("")}
   function pt(ev){var s=document.querySelector("#veCv svg");if(!s)return{x:0,y:0};var p=s.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;var m=s.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:0,y:0}}
   function del(){if(VE.sel){var id=VE.sel;VE.s.nodes=VE.s.nodes.filter(function(n){return n.id!==id});VE.s.edges=VE.s.edges.filter(function(e){return e.a!==id&&e.b!==id});VE.sel=null}else if(VE.selE){var k=VE.selE;VE.s.edges=VE.s.edges.filter(function(e){return e.id!==k});VE.selE=null}save();draw()}
+  function addEdge(a,b){if(!VE.s.edges.some(function(e){return e.a===a&&e.b===b}))VE.s.edges.push({id:uid(),a:a,b:b,l:"",d:false});VE.selE=VE.s.edges.filter(function(e){return e.a===a&&e.b===b})[0].id;VE.sel=null;save();draw()}
   function addBox(){var Z=size(),n={id:uid(),x:24,y:Math.max(20,Z.h-10),w:220,t1:TT("새 단계","New stage"),t2:"",t3:"",col:PAL[5]};VE.s.nodes.push(n);VE.sel=n.id;VE.selE=null;save();draw();setTimeout(function(){var q=document.querySelector("#veSide [data-q]");if(q)q.focus()},30)}
   function png(){
     var Z=size(),s=svg(true),img=new Image(),url=URL.createObjectURL(new Blob([s],{type:"image/svg+xml;charset=utf-8"}));
@@ -3753,14 +3756,15 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
       if(f&&VE.sel){var n=nd(VE.sel);n[f]=f==="w"?Math.max(140,Math.min(360,+t.value||220)):t.value;save();var c=document.getElementById("veCv");if(c)c.innerHTML=svg(false)}
       if(g&&VE.selE){var e=VE.s.edges.filter(function(x){return x.id===VE.selE})[0];if(e){e[g]=g==="d"?t.checked:t.value;save();var c2=document.getElementById("veCv");if(c2)c2.innerHTML=svg(false)}}});
     var cv=document.getElementById("veCv");
-    cv.addEventListener("pointerdown",function(ev){var g=ev.target.closest("[data-n]"),pe=ev.target.closest("[data-e]");
+    cv.addEventListener("pointerdown",function(ev){var hd=ev.target.closest("[data-h]");if(hd){var p0=pt(ev);VE.ld={a:hd.getAttribute("data-h"),x:p0.x,y:p0.y};VE.sel=VE.selE=null;cv.setPointerCapture(ev.pointerId);cv.innerHTML=svg(false);return}
+      var g=ev.target.closest("[data-n]"),pe=ev.target.closest("[data-e]");
       if(g){var id=g.getAttribute("data-n");
-        if(VE.link){if(!VE.linkA){VE.linkA=id;draw()}else if(VE.linkA!==id){VE.s.edges.push({id:uid(),a:VE.linkA,b:id,l:"",d:false});VE.linkA=null;save();draw()}return}
+        if(VE.link){if(!VE.linkA){VE.linkA=id;draw()}else if(VE.linkA!==id){var la=VE.linkA;VE.linkA=null;addEdge(la,id)}return}
         var n=nd(id),p=pt(ev);VE.sel=id;VE.selE=null;VE.drag={id:id,dx:p.x-n.x,dy:p.y-n.y,moved:false};cv.setPointerCapture(ev.pointerId);draw();return}
       if(pe){VE.selE=pe.getAttribute("data-e");VE.sel=null;draw();return}
       VE.sel=VE.selE=null;VE.linkA=null;draw()});
-    cv.addEventListener("pointermove",function(ev){if(!VE.drag)return;var n=nd(VE.drag.id),p=pt(ev);if(!n)return;n.x=Math.max(0,Math.round((p.x-VE.drag.dx)/4)*4);n.y=Math.max(0,Math.round((p.y-VE.drag.dy)/4)*4);VE.drag.moved=true;cv.innerHTML=svg(false)});
-    var up=function(){if(VE.drag){if(VE.drag.moved)save();VE.drag=null;draw()}};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+    cv.addEventListener("pointermove",function(ev){if(VE.ld){var pq=pt(ev);VE.ld.x=pq.x;VE.ld.y=pq.y;cv.innerHTML=svg(false);return}if(!VE.drag)return;var n=nd(VE.drag.id),p=pt(ev);if(!n)return;n.x=Math.max(0,Math.round((p.x-VE.drag.dx)/4)*4);n.y=Math.max(0,Math.round((p.y-VE.drag.dy)/4)*4);VE.drag.moved=true;cv.innerHTML=svg(false)});
+    var up=function(ev){if(VE.ld){var pu=ev&&ev.clientX!=null?pt(ev):{x:VE.ld.x,y:VE.ld.y},a=VE.ld.a,b=null;VE.s.nodes.forEach(function(n){if(n.id!==a&&pu.x>=n.x-6&&pu.x<=n.x+n.w+6&&pu.y>=n.y-6&&pu.y<=n.y+NH+6)b=n.id});VE.ld=null;if(b)addEdge(a,b);else draw();return}if(VE.drag){if(VE.drag.moved)save();VE.drag=null;draw()}};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
     document.addEventListener("keydown",kd);
   };
   function kd(ev){if(!document.getElementById("veOv"))return;var tg=ev.target&&ev.target.tagName;if(ev.key==="Escape"){close();return}if((ev.key==="Delete"||ev.key==="Backspace")&&tg!=="INPUT"&&tg!=="TEXTAREA"){ev.preventDefault();del()}}
