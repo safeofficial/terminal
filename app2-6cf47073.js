@@ -4113,7 +4113,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
       var px=function(v){return inst.convertToPixel({xAxisIndex:0,yAxisIndex:0},v)},dc=function(v){return inst.convertFromPixel({xAxisIndex:0,yAxisIndex:0},v)};
       var xa=(o.xAxis||[])[0]||{},ya=(o.yAxis||[])[0]||{},x0=xa.min!=null?+xa.min:-.5,x1=xa.max!=null?+xa.max:4.5,y0=ya.min!=null?+ya.min:0,y1=ya.max!=null?+ya.max:126;
       var b0=px([x0,y0]),b1=px([x1,y1]);if(!b0||!b1)return;
-      var L=Math.min(b0[0],b1[0])+4,R=Math.max(b0[0],b1[0])-4,T=Math.max(22,Math.min(b0[1],b1[1])+20),B=Math.max(b0[1],b1[1])-6;
+      var L=Math.min(b0[0],b1[0])+4,R=Math.max(b0[0],b1[0])-4,TOP=Math.max(22,Math.min(b0[1],b1[1])+20),B=Math.max(b0[1],b1[1])-6;
       var OB=[];
       P.forEach(function(p){var q=px(p.value);if(q)OB.push([q[0]-14,q[1]-14,q[0]+14,q[1]+14])});
       var cd=S[0]&&S[0].data||[],prev=null;
@@ -4133,7 +4133,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
         var best=null;
         for(var pass=0;pass<2&&!best;pass++)for(var st=0;st<18;st++){var dy=22+st*14;[-1,1].forEach(function(sd){[0,36,-36,72,-72,120,-120,180,-180,250,-250,330,420].forEach(function(dx){
           var cx=q[0]+dx,cy=sd<0?q[1]-dy-bh/2:q[1]+dy+bh/2,r=[cx-bw/2-3,cy-bh/2-3,cx+bw/2+3,cy+bh/2+3];
-          if(r[0]<L||r[2]>R||r[1]<T||r[3]>B)return;var cost=dy+Math.abs(dx)*.75;if(best&&cost>=best.c)return;if(hit(r))return;var sg=lead(q,r,sd);
+          if(r[0]<L||r[2]>R||r[1]<TOP||r[3]>B)return;var cost=dy+Math.abs(dx)*.75;if(best&&cost>=best.c)return;if(hit(r))return;var sg=lead(q,r,sd);
           if(pass===0){if(BX.some(function(b2){return segBox(sg[0],sg[1],b2)}))return;if(LS.some(function(z){return segBox(z[0],z[1],r)}))return}
           else{BX.forEach(function(b2){if(segBox(sg[0],sg[1],b2))cost+=200});LS.forEach(function(z){if(segBox(z[0],z[1],r))cost+=200})}
           LS.forEach(function(z){if(xs(sg[0],sg[1],z[0],z[1]))cost+=90});if(best&&cost>=best.c)return;best={c:cost,x:cx,y:cy,sd:sd,r:r,sg:sg}})})}
@@ -4160,7 +4160,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   }
   var d0=mkVcSmileDraw;
   mkVcSmileDraw=function(V,C){var r=d0.apply(this,arguments);try{post(C||VC_SM_MAP,V)}catch(e){console.warn("sm3",e)}return r};
-  mkVcSmileDraw.__sm3=1;window.__sm3v=5;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
+  mkVcSmileDraw.__sm3=1;window.__sm3v=6;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
 })();
 try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.vcs-in>.vcs-rk{display:none!important}.mk-smile.vcs-in{grid-template-columns:minmax(0,1fr)!important}.mk-smile.vcs-in>.mk-smile-ch{grid-column:1/-1!important}.mk-smile-h>.vcs-tog{display:inline-flex;align-items:center;gap:8px;margin:0 10px 0 auto;font-size:12px;color:var(--text-sub)}.mk-smile-h>.vcs-tog+button{margin-left:0}";document.head.appendChild(st0)}catch(e){}
 /* rel: 주가 vs 지수 (보고서용 미니 차트) */
