@@ -4293,3 +4293,47 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     "@media (max-width:820px){#relSec .rel-wrap{grid-template-columns:1fr}}";
   document.head.appendChild(s);
 })();
+;/* vbsz: 밸류 밴드 차트 크기 조절 (재무제표 추이와 같은 방식) */
+(function(){
+  if(typeof valBandDraw!=="function"||window.__vbsz)return;window.__vbsz=1;
+  var P={s:420,m:560,l:720},K="safe_vbsz_v1",DEF=720;
+  var get=function(){try{var v=JSON.parse(LSX.getItem(K)||"null");if(v&&v.h>=240)return v}catch(e){}return null};
+  var put=function(w,h){try{if(h==null)LSX.removeItem(K);else LSX.setItem(K,JSON.stringify({w:w?Math.round(w):0,h:Math.round(h)}))}catch(e){}};
+  var rs=function(box){[box].concat([].slice.call(box.querySelectorAll("[_echarts_instance_]"))).forEach(function(x){try{var c=echarts.getInstanceByDom(x);c&&c.resize()}catch(e){}})};
+  function ui(box){
+    var seg=$("valBandSeg"),row=seg&&seg.parentNode;
+    if(row&&!$("vbFsz")){var w=document.createElement("span");w.id="vbFsz";w.className="vb-fsz";
+      w.innerHTML='<span class="seg" role="group" aria-label="'+esc(T("그림 크기","Chart size"))+'">'+[["s",T("작게","S")],["m",T("보통","M")],["l",T("크게","L")]].map(function(x){return'<button type="button" data-z="'+x[0]+'" title="'+esc(T("그림 높이 ","Height ")+P[x[0]]+"px")+'">'+esc(x[1])+"</button>"}).join("")+"</span>";
+      w.onclick=function(e){var b=e.target.closest("button[data-z]");if(!b)return;var z=b.getAttribute("data-z");put(null,z==="l"?null:P[z]);apply()};
+      seg.insertAdjacentElement("afterend",w)}
+    var v=get(),h=v?v.h:DEF,on=v&&v.w?null:Object.keys(P).filter(function(k){return P[k]===h})[0];
+    [].forEach.call(document.querySelectorAll("#vbFsz button"),function(b){var o=b.getAttribute("data-z")===on;b.classList.toggle("on",o);b.setAttribute("aria-pressed",String(o))});
+    if(!box.querySelector(":scope>.vb-frz")){
+      var g=document.createElement("i");g.className="vb-frz";g.title=T("끌어서 그림 크기 조절 (두 번 누르면 원래대로)","Drag to resize (double-click to reset)");
+      var gy=document.createElement("i");gy.className="vb-frz-y";gy.title=T("위아래로 끌어 높이 조절 (두 번 누르면 원래대로)","Drag to change height (double-click to reset)");
+      var t2=document.createElement("span");t2.className="vb-fwh";box.appendChild(g);box.appendChild(gy);box.appendChild(t2);
+      [[g,"xy"],[gy,"y"]].forEach(function(p){
+        p[0].addEventListener("dblclick",function(e){e.preventDefault();put(null,null);apply()});
+        p[0].addEventListener("pointerdown",function(e){if(e.button)return;e.preventDefault();e.stopPropagation();
+          var r=box.getBoundingClientRect(),maxW=box.parentNode.clientWidth,x0=e.clientX,y0=e.clientY,W=r.width,H=r.height;
+          p[0].classList.add("on");t2.classList.add("on");try{p[0].setPointerCapture(e.pointerId)}catch(er){}
+          var mv=function(ev){var nh=Math.max(240,Math.min(2e3,H+ev.clientY-y0)),nw=p[1]==="xy"?Math.max(360,Math.min(maxW,W+ev.clientX-x0)):W;
+            box.style.setProperty("height",nh+"px","important");if(p[1]==="xy")box.style.width=nw+"px";t2.textContent=Math.round(nw)+" × "+Math.round(nh)+" px";rs(box)};
+          var up=function(){p[0].removeEventListener("pointermove",mv);p[0].removeEventListener("pointerup",up);p[0].removeEventListener("pointercancel",up);p[0].classList.remove("on");setTimeout(function(){t2.classList.remove("on")},900);
+            var fr=box.getBoundingClientRect();put(fr.width>=maxW-2?null:fr.width,fr.height);apply()};
+          p[0].addEventListener("pointermove",mv);p[0].addEventListener("pointerup",up);p[0].addEventListener("pointercancel",up)})})}
+  }
+  function apply(){var box=$("valBandBox");if(!box)return;var v=get();
+    box.style.setProperty("height",(v?v.h:DEF)+"px","important");box.style.width=v&&v.w?v.w+"px":"";rs(box);ui(box)}
+  var d0=valBandDraw;valBandDraw=function(){var r=d0.apply(this,arguments);try{apply();if(r&&typeof r.then==="function")r.then(function(){try{apply()}catch(e){}})}catch(e){console.warn("vbsz",e)}return r};
+  try{window.valBandDraw=valBandDraw}catch(e){}
+  var st=document.createElement("style");st.textContent=
+    "#valBandBox{position:relative;max-width:100%}"+
+    "#vbFsz{display:inline-flex;margin-left:10px;vertical-align:middle}#vbFsz .seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}"+
+    "#vbFsz button{all:unset;cursor:pointer;padding:4px 10px;font-size:12px;color:var(--text-sub)}#vbFsz button+button{border-left:1px solid var(--border)}#vbFsz button.on{background:color-mix(in srgb,var(--primary) 16%,transparent);color:var(--text);font-weight:600}#vbFsz button:hover{color:var(--text)}"+
+    "#valBandBox .vb-frz{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;z-index:5;background:linear-gradient(135deg,transparent 50%,color-mix(in srgb,var(--text-sub) 55%,transparent) 50%,color-mix(in srgb,var(--text-sub) 55%,transparent) 60%,transparent 60%,transparent 72%,color-mix(in srgb,var(--text-sub) 55%,transparent) 72%,color-mix(in srgb,var(--text-sub) 55%,transparent) 82%,transparent 82%);opacity:.6}"+
+    "#valBandBox .vb-frz-y{position:absolute;left:50%;bottom:-3px;width:56px;height:8px;margin-left:-28px;cursor:ns-resize;z-index:5;border-radius:4px}#valBandBox .vb-frz-y::after{content:'';position:absolute;left:14px;right:14px;top:3px;height:2px;border-radius:1px;background:color-mix(in srgb,var(--text-sub) 45%,transparent)}"+
+    "#valBandBox .vb-frz:hover,#valBandBox .vb-frz.on{opacity:1}#valBandBox .vb-frz-y:hover::after,#valBandBox .vb-frz-y.on::after{background:var(--primary)}"+
+    "#valBandBox .vb-fwh{position:absolute;right:20px;bottom:6px;z-index:6;font-size:11px;padding:2px 6px;border-radius:4px;background:var(--card,#111);border:1px solid var(--border);color:var(--text-sub);opacity:0;transition:opacity .2s;pointer-events:none;font-variant-numeric:tabular-nums}#valBandBox .vb-fwh.on{opacity:1}";
+  document.head.appendChild(st);
+})();
