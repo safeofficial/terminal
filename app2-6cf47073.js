@@ -4414,7 +4414,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   function autoText(){try{var sec=[].slice.call(document.querySelectorAll("#coRpCard .rp-sec")).filter(function(s){return/보고서 문단|Report paragraph/.test(s.textContent)})[0];if(!sec)return[];return[].slice.call(sec.querySelectorAll("p,li,.rp-p")).map(function(p){return p.textContent.trim()}).filter(function(t){return t.length>30}).slice(0,4)}catch(e){return[]}}
   async function collect(prog){
     if(typeof co==="undefined"||!co)throw new Error(TT("먼저 기업을 여세요","Open a company first"));
-    var okV=function(){return typeof valData!=="undefined"&&valData&&(valData.key===valCoKey(co)||String(valData.code)===String(co.code))};if(!okV()&&typeof valLoad==="function"){prog(TT("밸류 자료 받는 중…","Loading valuation data…"));try{await Promise.race([valLoad(),new Promise(function(r){setTimeout(r,15000)})])}catch(e){}}var V=okV()?valData:null;
+    var okV=function(){return typeof valData!=="undefined"&&valData&&(valData.key===valCoKey(co)||String(valData.code)===String(co.code))};if(!okV()&&typeof valLoad==="function"){prog(TT("밸류 자료 받는 중…","Loading valuation data…"));try{await Promise.race([valLoad(),new Promise(function(r){setTimeout(r,15000)})])}catch(e){}}var V=okV()?valData:null;if(V&&V.f&&co.market==="KR"&&!(V.f.depSeries&&V.f.depSeries.some(fin))&&typeof krdaGet==="function"&&typeof krdaFill==="function"){try{var kd=await Promise.race([krdaGet(co.code),new Promise(function(r){setTimeout(r,8000)})]);if(kd)krdaFill(V.f,kd)}catch(e){}}var depNote=V&&V.f&&V.f.depSrc?String(V.f.depSrc):"";
     prog(TT("재무제표 받는 중…","Loading statements…"));
     var both=await Promise.all([stmts("annual"),stmts("quarter")]),SA=both[0],SQ=both[1];
     if(!SA||!SA.statements)throw new Error(TT("연간 재무제표를 받지 못했습니다","Annual statements unavailable"));
@@ -4436,7 +4436,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     A.dps=keys.map(function(k,i){var y=C&&C.years?C.years.filter(function(x){return String(x.y)===String(Y[i])})[0]:null;return y&&fin(y.dps)?y.dps:null});
     var stm={is:table(IS,keys,Y),bs:table(BS,keys,Y),cf:table(CF,keys,Y)},stq=null;
     if(SQ&&SQ.statements&&SQ.periods){var qp=SQ.periods.slice(-8),qk=qp.map(function(p){return p.key}),ql=qp.map(function(p){return p.label||p.key}),s2=SQ.statements;stq={is:table(s2["손익계산서"]||s2.IS,qk,ql),bs:table(s2["재무상태표"]||s2.BS,qk,ql),cf:table(s2["현금흐름표"]||s2.CF,qk,ql)}}
-    prog(TT("주가 · 지수 받는 중…","Loading prices…"));var px=await prices();
+    prog(TT("주가 · 지수 받는 중…","Loading prices…"));var px=await prices();if(!px.d||px.d.length<30)throw new Error(TT("주가를 받지 못했습니다. 로그인 상태를 확인하고 다시 눌러 주세요","Price data unavailable; check login and retry"));
     if(typeof cmpLoad==="function"){try{await Promise.race([cmpLoad(),new Promise(function(r){setTimeout(r,9000)})])}catch(e){}}
     var peers=peersOf();
     var seg=null;if(co.market==="US"&&co.cik){prog(TT("사업 부문 받는 중…","Loading segments…"));try{var sg=await edgeCall("co-seg",{cik:co.cik});if(sg&&sg.found)seg={end:(sg.seg||sg.geo||{}).end,seg:sg.seg&&sg.seg.rows,geo:sg.geo&&sg.geo.rows}}catch(e){}}
@@ -4445,7 +4445,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     return{lang:typeof isEn==="function"&&isEn()?"en":"ko",
       meta:{name:co.name||co.code,ticker:co.code||"",market:co.market,exch:px.sym&&/\.KQ$/.test(px.sym)?"KOSDAQ":kr?"KOSPI":"",sector:"",currency:kr?"KRW":"USD",date:td},
       years:Y,fyears:FY,A:A,F:F,stm:stm,stq:stq,peers:peers,px:px,seg:seg,cons:cons,auto:autoText(),imgs:imgs(),
-      sources:[[TT("재무제표","Statements"),(kr?"DART ":"SEC EDGAR ")+(SA.basis||"")],[TT("주가 · 지수","Prices"),"Yahoo Finance "+TT("일간 종가 (5년)","daily close (5Y)")],[TT("컨센서스","Consensus"),E.length?TT("터미널 컨센서스 (증권사 평균)","Terminal consensus"):TT("없음","n/a")],[TT("피어","Peers"),peers.length?(window.__sxDD&&!(typeof CMP!=="undefined"&&CMP.peers&&CMP.peers.length)?TT("딥다이브 컴스 (Yahoo 시세)","Deep dive comps"):TT("터미널 컴스 (공시 재무 · 최근 4분기)","Terminal comps (TTM filings)")):TT("없음 · 컴스에서 피어를 추가하세요","none")]]}}
+      sources:[[TT("재무제표","Statements"),(kr?"DART ":"SEC EDGAR ")+(SA.basis||"")],[TT("감가상각비","D&A"),depNote||TT("공시 현금흐름표","Filed cash flow")],[TT("주가 · 지수","Prices"),"Yahoo Finance "+TT("일간 종가 (5년)","daily close (5Y)")],[TT("컨센서스","Consensus"),E.length?TT("터미널 컨센서스 (증권사 평균)","Terminal consensus"):TT("없음","n/a")],[TT("피어","Peers"),peers.length?(window.__sxDD&&!(typeof CMP!=="undefined"&&CMP.peers&&CMP.peers.length)?TT("딥다이브 컴스 (Yahoo 시세)","Deep dive comps"):TT("터미널 컴스 (공시 재무 · 최근 4분기)","Terminal comps (TTM filings)")):TT("없음 · 컴스에서 피어를 추가하세요","none")]]}}
   var busy=false;
   async function run(btn){if(busy)return;busy=true;var t0=btn?btn.textContent:"";var prog=function(m){if(btn)btn.textContent=m};
     try{prog(TT("엑셀 준비 중…","Preparing…"));await libs();var D=await collect(prog);prog(TT("엑셀 만드는 중…","Building…"));var u8=await SXBook.build(D,{ExcelJS:ExcelJS,JSZip:JSZip});
