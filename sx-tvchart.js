@@ -57,7 +57,7 @@
         var L=fibLines(d),ends=L.map(function(x){return{a:x.a,e:extend(x.a,x.b,W)}});
         for(var i=0;i<L.length-1;i++){var A=ends[i],B=ends[i+1];if(!A.e||!B.e)continue;ctx.beginPath();ctx.moveTo(A.a.x,A.a.y);ctx.lineTo(A.e.x,A.e.y);ctx.lineTo(B.e.x,B.e.y);ctx.lineTo(B.a.x,B.a.y);ctx.closePath();ctx.fillStyle=hexA(L[i+1].c,.09);ctx.fill()}
         ctx.font="600 10.5px "+C.font;ctx.textBaseline="bottom";
-        L.forEach(function(x,i){var e=ends[i].e;if(!e)return;line(ctx,x.a,e,x.c,x.k===0||x.k===1?1.4:1.1);var pr=cs.coordinateToPrice(x.a.y);ctx.fillStyle=x.c;ctx.fillText(x.k+(pr!=null?" ("+fmtP(pr)+")":""),x.a.x+4,x.a.y-2)});
+        var ly=[];L.forEach(function(x,i){var e=ends[i].e;if(!e)return;line(ctx,x.a,e,x.c,x.k===0||x.k===1?1.4:1.1);if(ly.some(function(v){return Math.abs(v-x.a.y)<12}))return;ly.push(x.a.y);var pr=cs.coordinateToPrice(x.a.y);ctx.fillStyle=x.c;ctx.fillText(x.k+(pr!=null?" ("+fmtP(pr)+")":""),x.a.x+4,x.a.y-2)});
         if(isSel||isHov)P.forEach(function(p,k){handle(ctx,p,hover&&hover.d===d&&hover.h===k)})}});
     if(place&&place.ghost&&S.magnet){var g=place.ghost;ctx.beginPath();ctx.arc(g.x,g.y,3,0,Math.PI*2);ctx.fillStyle=C.pri;ctx.fill()}}
   var fmtP=function(v){var a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString():a>=10?v.toFixed(2):v.toFixed(3)};
@@ -121,7 +121,7 @@
   function sma(n){var out=[],s=0;for(var i=0;i<data.length;i++){s+=data[i].close;if(i>=n)s-=data[i-n].close;if(i>=n-1)out.push({time:data[i].time,value:s/n})}return out}
   function paint(){if(!chart)return;var C=col();cs.setData(data.map(function(b){return{time:b.time,open:b.open,high:b.high,low:b.low,close:b.close}}));
     vs.setData(S.vol?data.map(function(b){return{time:b.time,value:b.vol,color:hexA(b.close>=b.open?toHex(C.up):toHex(C.dn),.35)}}):[]);
-    Object.keys(maS).forEach(function(n){maS[n].setData(S.ma[n]?sma(+n):[])});tbUi();redraw()}
+    Object.keys(maS).forEach(function(n){maS[n].setData(S.ma[n]?sma(+n):[])});tbUi();redraw();try{var lb=data[data.length-1],lg=root.querySelector(".tvc-leg");if(lb&&lg){var pv=data.length>1?data[data.length-2].close:lb.open,ch=(lb.close/pv-1)*100;lg.innerHTML="O <b>"+fmtP(lb.open)+"</b> H <b>"+fmtP(lb.high)+"</b> L <b>"+fmtP(lb.low)+"</b> C <b style=\"color:"+(ch>=0?C.up:C.dn)+"\">"+fmtP(lb.close)+" ("+(ch>=0?"+":"")+ch.toFixed(2)+"%)</b>"}}catch(e){}}
   function toHex(c){if(/^#/.test(c))return c;var m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c);return m?"#"+[m[1],m[2],m[3]].map(function(x){return("0"+(+x).toString(16)).slice(-2)}).join(""):"#888888"}
   async function open(q){if(!root)return;var nm=root.querySelector(".tvc-nm");nm.textContent=TT("불러오는 중…","Loading…");sel=null;place=null;
     try{data=await load(q);times=data.map(function(b){return tnum(b.time)});mkChart();paint();chart.timeScale().fitContent();if(data.length>220)chart.timeScale().setVisibleLogicalRange({from:data.length-200,to:data.length+8});
@@ -130,7 +130,7 @@
   function init(el){if(!el)return;if(root!==el)shell(el);var q=S.sym||(typeof co!=="undefined"&&co&&co.code)||"005930";if(!chart||curSym!==q){curSym=q;open(q)}}
   window.SXTVC={init:init,open:open,theme:function(){if(chart&&data.length){mkChart();paint()}}};
   var st=document.createElement("style");st.textContent=
-    ".tvc{padding:0;overflow:hidden}.tvc-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;border-bottom:1px solid var(--border)}"+
+    ".card.tvc{padding:0!important;overflow:hidden}.tvc-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;border-bottom:1px solid var(--border)}"+
     ".tvc-q{display:flex;gap:6px}.tvc-q input{font:inherit;width:190px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--card,#fff);color:var(--text)}.tvc-nm{font-size:13.5px;white-space:nowrap}"+
     ".tvc-ind{display:flex;gap:6px}.tvc-chip{all:unset;cursor:pointer;font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--text-sub)}.tvc-chip.on{color:var(--text);border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent)}"+
     ".tvc-leg{margin-left:auto;font-size:11.5px;color:var(--text-sub);white-space:nowrap;font-variant-numeric:tabular-nums}.tvc-leg b{color:var(--text);font-weight:600}"+
