@@ -4162,7 +4162,7 @@ new MutationObserver(function(){setTimeout(function(){try{if(typeof IMAP!=="unde
   }
   var d0=mkVcSmileDraw;
   mkVcSmileDraw=function(V,C){var r=d0.apply(this,arguments);try{post(C||VC_SM_MAP,V)}catch(e){console.warn("sm3",e)}return r};
-  mkVcSmileDraw.__sm3=1;window.__sm3v=12;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
+  mkVcSmileDraw.__sm3=1;window.__sm3v=13;mkVcSmileDraw.__jpg=1;try{window.mkVcSmileDraw=mkVcSmileDraw}catch(e){}
 })();
 try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.vcs-in>.vcs-rk{display:none!important}.mk-smile.vcs-in{grid-template-columns:minmax(0,1fr)!important}.mk-smile.vcs-in>.mk-smile-ch{grid-column:1/-1!important}.mk-smile-h>.vcs-tog{display:inline-flex;align-items:center;gap:8px;margin:0 10px 0 auto;font-size:12px;color:var(--text-sub)}.mk-smile-h>.vcs-tog+button{margin-left:0}";document.head.appendChild(st0)}catch(e){}
 /* rel: 주가 vs 지수 (보고서용 미니 차트) */
@@ -4212,7 +4212,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
         var mv=function(ev){var nh=Math.max(160,Math.min(1200,H+ev.clientY-y0)),nw=p[1]==="xy"?Math.max(240,Math.min(maxW,W+ev.clientX-x0)):W;
           box.style.height=nh+"px";if(p[1]==="xy")box.style.width=nw+"px";t2.textContent=Math.round(nw)+" × "+Math.round(nh)+" px";try{inst&&inst.resize()}catch(er){}};
         var up=function(){p[0].removeEventListener("pointermove",mv);p[0].removeEventListener("pointerup",up);p[0].removeEventListener("pointercancel",up);p[0].classList.remove("on");setTimeout(function(){t2.classList.remove("on")},900);
-          var fr=box.getBoundingClientRect();ST.ar="c";ST.w=fr.width>=maxW-2?0:Math.round(fr.width);ST.h=Math.round(fr.height);save();segUi()};
+          var fr=box.getBoundingClientRect();ST.ar="c";ST.w=fr.width>=maxW-2?0:Math.round(fr.width);ST.h=Math.round(fr.height);save();segUi();draw()};
         p[0].addEventListener("pointermove",mv);p[0].addEventListener("pointerup",up);p[0].addEventListener("pointercancel",up)})})}
   function segUi(){[].forEach.call(document.querySelectorAll("#relSec [data-ra]"),function(x){x.classList.toggle("on",x.getAttribute("data-ra")===ST.ar)})}
   function draw(){
@@ -4225,14 +4225,17 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     var span=A[A.length-1][0]-A[0][0],fmt=function(t){var d=new Date(t),y=String(d.getFullYear()).slice(2),m=("0"+(d.getMonth()+1)).slice(-2);return span>400*864e5?y+"."+m:y+"."+m};
     if(inst&&inst.getDom()!==box){try{inst.dispose()}catch(e){}inst=null}
     if(!inst){box.innerHTML="";inst=echarts.init(box,null,{renderer:"canvas"})}
-    var F=typeof CV_FONT!=="undefined"?CV_FONT:"Pretendard,sans-serif",nm=last.nm,ixn=ixName(last.ix);
+    var F=typeof CV_FONT!=="undefined"?CV_FONT:"Pretendard,sans-serif",tk0=String(last.sym||"").replace(/\.(KS|KQ)$/i,""),nm=String(last.nm||"").length<=10?last.nm:(tk0||String(last.nm).slice(0,10)),ixn=ixName(last.ix);
+    if(typeof isEn==="function"&&isEn()){var SH={"^SOX":"SOX","^DJI":"DJIA","^STOXX50E":"SX5E","000001.SS":"SSE","^N225":"Nikkei"};if(SH[last.ix])ixn=SH[last.ix]}
+    var cx2=document.createElement("canvas").getContext("2d");cx2.font="600 11.5px "+F;var lw1=cx2.measureText(nm).width+24,lw2=cx2.measureText(ixn).width+24;cx2.font="500 10px "+F;var tw=cx2.measureText(TT("기간 시작 = 100","Rebased = 100")).width+16;
+    var BW=box.clientWidth||440,one=28+lw1+14+lw2+tw<=BW-8,vert=!one&&28+lw1+14+lw2>BW-12,legW=vert?Math.max(lw1,lw2):lw1+14+lw2,showT=28+legW+tw<=BW-8,gTop=vert?50:34;
     var hex=function(c,a){var m=/^#?([0-9a-f]{6})$/i.exec(c);if(!m)return c;var n=parseInt(m[1],16);return"rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")"};
     var endL=function(c,v){return{__keep:1,show:true,formatter:function(){return v.toFixed(1)},color:"#fff",backgroundColor:c,padding:[2,5],borderRadius:3,fontSize:10.5,fontWeight:700,fontFamily:F,distance:5,textBorderWidth:0,textShadowBlur:0,textBorderColor:"transparent"}};
     if(ST.ar==="c"&&ST.h>=160){box.style.width=ST.w?Math.min(ST.w,box.parentNode.clientWidth)+"px":"";box.style.height=ST.h+"px"}else{box.style.width="";var bw2=box.clientWidth||440;box.style.height=Math.round(bw2*(ST.ar==="21"?.5:.75))+"px"}
     inst.setOption({__bbRaw:1,animation:false,backgroundColor:"#ffffff",textStyle:{fontFamily:F},
-      grid:{left:34,right:48,top:34,bottom:24,containLabel:false},
-      legend:{show:true,left:28,top:4,itemWidth:14,itemHeight:2,icon:"rect",itemGap:14,textStyle:{color:"#1f2533",fontSize:11.5,fontWeight:600,fontFamily:F,textBorderWidth:0},data:[nm,ixn]},
-      title:{show:true,right:6,top:5,text:TT("기간 시작 = 100","Rebased = 100"),textStyle:{color:"#8a90a0",fontSize:10,fontWeight:500,fontFamily:F}},
+      grid:{left:34,right:48,top:gTop,bottom:24,containLabel:false},
+      legend:{show:true,left:28,top:4,orient:vert?"vertical":"horizontal",itemWidth:14,itemHeight:2,icon:"rect",itemGap:vert?6:14,textStyle:{color:"#1f2533",fontSize:11.5,fontWeight:600,fontFamily:F,textBorderWidth:0},data:[nm,ixn]},
+      title:{show:showT,right:6,top:5,text:TT("기간 시작 = 100","Rebased = 100"),textStyle:{color:"#8a90a0",fontSize:10,fontWeight:500,fontFamily:F}},
       tooltip:{trigger:"axis",backgroundColor:"#fff",borderColor:"#d9dde6",textStyle:{color:"#1f2533",fontSize:11.5,fontFamily:F},valueFormatter:function(v){return v==null?"-":Number(v).toFixed(1)}},
       xAxis:{type:"time",boundaryGap:false,axisLine:{lineStyle:{color:"#c7ccd6"}},axisTick:{show:false},splitLine:{show:false},axisLabel:{color:"#6b7280",fontSize:10,fontFamily:F,hideOverlap:true,formatter:function(v){return fmt(v)}},splitNumber:5},
       yAxis:{type:"value",position:"left",scale:true,axisLine:{show:false},axisTick:{show:false},splitNumber:4,splitLine:{lineStyle:{color:"#eceef3",type:[3,3]}},axisLabel:{color:"#6b7280",fontSize:10,fontFamily:F,margin:6}},
@@ -4270,7 +4273,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     if(last&&last.k===k&&last.a&&last.a.length){draw();var tb=$("relTb");if(tb)tb.innerHTML=tbl();return}
     await load([S.s,ix]);
     if((!CACHE[S.s]||!CACHE[S.s].length)&&S.alt){await load([S.alt]);if(CACHE[S.alt]&&CACHE[S.alt].length){S.s=S.alt;if(!ST.ix)ix="^KQ11";await load([ix])}}
-    last={k:S.s+"|"+ix,a:CACHE[S.s],b:CACHE[ix],nm:nmOf()||S.s,ix:ix,mk:S.mk};
+    last={k:S.s+"|"+ix,a:CACHE[S.s],b:CACHE[ix],nm:nmOf()||S.s,ix:ix,mk:S.mk,sym:S.s};
     draw();var tb2=$("relTb");if(tb2)tb2.innerHTML=tbl();
   }
   function place(){
