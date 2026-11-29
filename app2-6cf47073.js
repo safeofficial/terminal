@@ -4414,7 +4414,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   function autoText(){try{var sec=[].slice.call(document.querySelectorAll("#coRpCard .rp-sec")).filter(function(s){return/보고서 문단|Report paragraph/.test(s.textContent)})[0];if(!sec)return[];return[].slice.call(sec.querySelectorAll("p,li,.rp-p")).map(function(p){return p.textContent.trim()}).filter(function(t){return t.length>30}).slice(0,4)}catch(e){return[]}}
   async function collect(prog){
     if(typeof co==="undefined"||!co)throw new Error(TT("먼저 기업을 여세요","Open a company first"));
-    var V=typeof valData!=="undefined"&&valData&&valData.key===valCoKey(co)?valData:null;
+    var okV=function(){return typeof valData!=="undefined"&&valData&&(valData.key===valCoKey(co)||String(valData.code)===String(co.code))};if(!okV()&&typeof valLoad==="function"){prog(TT("밸류 자료 받는 중…","Loading valuation data…"));try{await Promise.race([valLoad(),new Promise(function(r){setTimeout(r,15000)})])}catch(e){}}var V=okV()?valData:null;
     prog(TT("재무제표 받는 중…","Loading statements…"));
     var both=await Promise.all([stmts("annual"),stmts("quarter")]),SA=both[0],SQ=both[1];
     if(!SA||!SA.statements)throw new Error(TT("연간 재무제표를 받지 못했습니다","Annual statements unavailable"));
@@ -4423,7 +4423,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     var g=function(rows,res){return pick(rows,res,keys)};
     var vf=function(name){if(!V||!V.f||!V.f.ends||!V.f[name])return null;var E=V.f.ends;return per.map(function(p){var i=E.indexOf(p.end);return i>=0?V.f[name][i]:null})};
     var A={rev:g(IS,[/^(매출액|수익\(매출액\)|영업수익|매출)$/,/^(Total )?revenues?$/i])||vf("revSeries"),cogs:g(IS,[/^매출원가$/,/^cost of (revenue|sales|goods)/i]),gp:g(IS,[/^매출총이익$/,/^gross profit/i]),sga:g(IS,[/^판매비와관리비$/,/^(selling|SG&A)/i]),op:g(IS,[/^영업이익(\(손실\))?$/,/^operating income/i])||vf("opSeries"),
-      intExp:g(IS,[/^(이자비용|금융비용)$/,/^interest expense/i]),pretax:g(IS,[/^법인세(비용)?차감전/,/^(income before|pre-?tax)/i])||vf("pretaxSeries"),tax:g(IS,[/^법인세비용$/,/^income tax/i])||vf("taxSeries"),
+      intExp:g(CF,[/^이자(의)? ?지급$/,/^interest paid/i])||g(IS,[/^이자비용$/,/^interest expense/i])||g(IS,[/^금융비용$/]),pretax:g(IS,[/^법인세(비용)?차감전/,/^(income before|pre-?tax)/i])||vf("pretaxSeries"),tax:g(IS,[/^법인세비용$/,/^income tax/i])||vf("taxSeries"),
       ni:g(IS,[/^지배주주 ?순이익$/,/^지배기업 ?소유주지분$/,/^net income attributable/i,/^당기순이익$/,/^net income$/i])||vf("netSeries"),eps:g(IS,[/^기본주당이익$/,/^(basic )?EPS/i,/^기본주당순이익/])||vf("epsSeries"),
       ta:g(BS,[/^자산총계$/,/^total assets/i]),ca:g(BS,[/^유동자산$/,/^(total )?current assets/i]),cash:vf("cashSeries")||g(BS,[/^현금(및)?현금성자산$/,/^현금성자산$/,/^cash/i]),ar:g(BS,[/^매출채권/,/receivable/i]),inv:g(BS,[/^재고자산$/,/^inventor/i]),cl:g(BS,[/^유동부채$/,/^(total )?current liabilities/i]),ap:g(BS,[/^매입채무/,/payable/i]),tl:g(BS,[/^부채총계$/,/^total liabilities$/i]),
       debt:vf("debtSeries")||sumRows(BS,/^(단기차입금|유동성장기부채|유동성장기차입금|장기차입금|사채|Short-term debt|Long-term debt)$/i,keys),eq:g(BS,[/^지배주주지분$/,/^지배기업 ?소유주지분$/,/^equity attributable/i,/^자본총계$/,/^total (stockholders'? )?equity/i])||vf("eqSeries"),
