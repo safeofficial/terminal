@@ -4463,3 +4463,16 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   var pend=0;try{new MutationObserver(function(){if(pend)return;pend=setTimeout(function(){pend=0;try{place();placeDD()}catch(e){}},700)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   var st=document.createElement("style");st.textContent=".ddco-h .sx-xl{margin-left:8px}";document.head.appendChild(st);
 })();
+;/* tvcreg: 트레이딩 › 차트 탭 */
+(function(){
+  if(window.__tvcReg)return;window.__tvcReg=1;
+  try{if(typeof TAB_GROUPS==="undefined"||!TAB_GROUPS.invest)return;
+    var en=typeof isEn==="function"&&isEn();
+    if(!TAB_GROUPS.invest.tabs.some(function(t){return t[0]==="tvc"}))TAB_GROUPS.invest.tabs.splice(1,0,["tvc",en?"Chart":"차트"]);
+    TAB_GROUP_OF.tvc="invest";if(ALL_PANES.indexOf("tvc")<0)ALL_PANES.push("tvc");
+    var mk=function(){if(document.getElementById("pane-tvc"))return;var b=document.getElementById("pane-book")||document.getElementById("pane-trading");if(!b)return;var p=document.createElement("div");p.id="pane-tvc";p.className="hidden";b.parentNode.insertBefore(p,b.nextSibling)};mk();
+    var ld=function(src){return new Promise(function(res,rej){if(document.querySelector('script[data-sx="'+src+'"]'))return res();var s=document.createElement("script");s.src=src;s.setAttribute("data-sx",src);s.onload=function(){res()};s.onerror=rej;document.head.appendChild(s)})};
+    var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=4");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
+    var s0=showTab;showTab=function(n){mk();var r=s0.apply(this,arguments);if(n==="tvc")go();return r};try{window.showTab=showTab}catch(e){}
+  }catch(e){console.warn("tvcreg",e)}
+})();
