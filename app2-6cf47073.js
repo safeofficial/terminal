@@ -4383,3 +4383,83 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     "#valBandBox .vb-fwh{position:absolute;right:20px;bottom:6px;z-index:6;font-size:11px;padding:2px 6px;border-radius:4px;background:var(--card,#111);border:1px solid var(--border);color:var(--text-sub);opacity:0;transition:opacity .2s;pointer-events:none;font-variant-numeric:tabular-nums}#valBandBox .vb-fwh.on{opacity:1}";
   document.head.appendChild(st);
 })();
+;/* sxxl: 기업 분석 엑셀 내보내기 (재무제표 · 딥다이브) */
+(function(){
+  if(window.__sxXl)return;window.__sxXl=1;
+  var TT=function(a,b){return typeof T==="function"?T(a,b):a};
+  var fin=function(v){return v!=null&&isFinite(v)};
+  function loadJs(src){return new Promise(function(res,rej){if(document.querySelector('script[data-sx="'+src+'"]'))return res();var s=document.createElement("script");s.src=src;s.async=true;s.setAttribute("data-sx",src);s.onload=function(){res()};s.onerror=function(){rej(new Error("load "+src))};document.head.appendChild(s)})}
+  async function libs(){if(!window.ExcelJS)await loadJs("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");if(!window.JSZip)await loadJs("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");if(!window.SXBook)await loadJs("sx-excel.js?v=1")}
+  var waitFor=function(fn,ms){return new Promise(function(res){var t0=Date.now(),iv=setInterval(function(){var ok=false;try{ok=fn()}catch(e){}if(ok||Date.now()-t0>ms){clearInterval(iv);res(ok)}},250)})};
+  function pick(rows,res,keys){if(!rows)return null;for(var i=0;i<res.length;i++){var r=rows.filter(function(x){return res[i].test(String(x.name||"").trim())})[0];if(r)return keys.map(function(k){var v=r.values?r.values[k]:null;return v==null||v===""?null:Number(v)})}return null}
+  function sumRows(rows,re,keys){var hit=(rows||[]).filter(function(x){return re.test(String(x.name||"").trim())});if(!hit.length)return null;return keys.map(function(k){var s=0,any=0;hit.forEach(function(r){var v=r.values?Number(r.values[k]):NaN;if(isFinite(v)){s+=v;any=1}});return any?s:null})}
+  function table(S,keys,labels){if(!S)return null;var out=[];S.forEach(function(r){var v=keys.map(function(k){var x=r.values?r.values[k]:null;return x==null||x===""?null:Number(x)});if(!v.some(fin)&&!/그 밖의|Other/i.test(r.name))return;out.push({l:String(r.name),lvl:r.depth||0,b:!r.depth,ps:/주당|EPS|per share/i.test(r.name),v:v})});return{cols:labels,rows:out}}
+  async function stmts(period){var kr=co.market==="KR",code=kr?co.corp_code:co.cik;var C=typeof coFullCache!=="undefined"&&coFullCache&&coFullCache[period];if(C&&C.statements&&C.periods)return C;if(!code)return null;try{return await edgeCo({action:kr?"kr_fin_full":"us_fin_full",code:code,period:period})}catch(e){return null}}
+  async function prices(){var kr=co.market==="KR",s=kr?String(co.code||"")+".KS":String(co.code||co.ticker||"").toUpperCase().replace(/\./g,"-");var ix=null;try{var sv=JSON.parse(LSX.getItem("safe_rel_v1")||"null");if(sv&&sv.ix)ix=sv.ix}catch(e){}
+    var get=async function(list){var d=await edgeCall("dd-data",{action:"charts",symbols:list,range:"5y"}).catch(function(){return null});var m={};(d&&d.rows||[]).forEach(function(r){m[r.s]=(r.pts||[]).map(function(p){return[+p[0]<1e11?+p[0]*1e3:+p[0],+p[1]]}).filter(function(p){return p[1]>0})});return m};
+    var m=await get([s].concat(ix?[ix]:[kr?"^KS11":"^GSPC"]));if(kr&&!(m[s]&&m[s].length)){var s2=String(co.code)+".KQ";var m2=await get([s2,ix||"^KQ11"]);if(m2[s2]&&m2[s2].length){s=s2;m=m2;if(!ix)ix="^KQ11"}}
+    ix=ix||(kr?"^KS11":"^GSPC");var A=m[s]||[],B=m[ix]||[];var bi={};B.forEach(function(p){bi[new Date(p[0]).toISOString().slice(0,10)]=p[1]});
+    var NM={"^KS11":"KOSPI","^KQ11":"KOSDAQ","^GSPC":"S&P 500","^IXIC":"NASDAQ","^DJI":"Dow Jones","^SOX":"PHLX SOX","^N225":"Nikkei 225","^TWII":"TAIEX","^HSI":"Hang Seng","000001.SS":"SSE","^STOXX50E":"Euro Stoxx 50"};
+    var d=[],sv2=[],iv=[],lastI=null;A.forEach(function(p){var k=new Date(p[0]).toISOString().slice(0,10);if(bi[k]!=null)lastI=bi[k];d.push(k);sv2.push(p[1]);iv.push(lastI)});
+    var f0=iv.findIndex(fin);if(f0>0){d=d.slice(f0);sv2=sv2.slice(f0);iv=iv.slice(f0)}
+    return{d:d,s:sv2,i:iv,iname:NM[ix]||ix,sym:s}}
+  function peersOf(){var out=[];
+    try{if(typeof CMP!=="undefined"&&CMP.peers&&CMP.peers.length&&CMP.rows){[co].concat(CMP.peers).forEach(function(c,i){var r=CMP.rows[cxId(c)];if(!r||r.err)return;var ev=fin(r.mcap)?r.mcap+(r.debt||0)-(r.cash||0):null,dv=function(a,b){return fin(a)&&fin(b)&&b>0?a/b:null};
+      out.push({n:r.name||c.name,tk:c.code||"",self:i===0,mcap:r.mcap,per:dv(r.mcap,r.net),fper:null,pbr:dv(r.mcap,r.eq),evEbitda:dv(ev,r.ebitda),evSales:dv(ev,r.rev),opm:dv(r.ebit,r.rev),npm:dv(r.net,r.rev),roe:dv(r.net,r.eq),revg:fin(r.rev_g)?r.rev_g:null,epsg:null,dy:null})})}}catch(e){}
+    if(out.length>1)return out;
+    var dd=window.__sxDD;if(dd&&dd.rows&&dd.rows.length){var me=String(co.code||"");out=dd.rows.slice(0,15).map(function(r){var isMe=String(r.s||"").replace(/\.(KS|KQ)$/,"")===me;return{n:r.n||r.s,tk:r.s,self:isMe,mcap:r.mcap,per:r.pe,fper:r.fpe,pbr:null,evEbitda:r.evEbitda,evSales:r.evRev,opm:r.om,npm:r.nm,roe:null,revg:r.revG,epsg:null,dy:null,tgt:r.tgtMean,nAn:r.nAn}});out.sort(function(a,b){return(b.self?1:0)-(a.self?1:0)});return out}
+    return out}
+  function imgs(){var out=[],dk=document.documentElement.getAttribute("data-theme")==="dark";var add=function(id,t,force){var el=document.getElementById(id);if(!el||!el.clientWidth)return;var c=echarts.getInstanceByDom(el);if(!c)return;if(dk&&!force)return;try{out.push({title:t,dataUrl:c.getDataURL({type:"png",pixelRatio:2,backgroundColor:"#ffffff"}),w:el.clientWidth,h:el.clientHeight})}catch(e){}};
+    add("relCh",TT("주가 vs 지수 (터미널)","Price vs index (terminal)"),1);add("coFinBox",TT("실적 추이 (터미널)","Earnings trend (terminal)"));add("rpCh",TT("성장 · 마진 (터미널)","Growth · margin (terminal)"));add("valBandBox",TT("밸류에이션 밴드 (터미널)","Valuation band (terminal)"));return out}
+  function autoText(){try{var sec=[].slice.call(document.querySelectorAll("#coRpCard .rp-sec")).filter(function(s){return/보고서 문단|Report paragraph/.test(s.textContent)})[0];if(!sec)return[];return[].slice.call(sec.querySelectorAll("p,li,.rp-p")).map(function(p){return p.textContent.trim()}).filter(function(t){return t.length>30}).slice(0,4)}catch(e){return[]}}
+  async function collect(prog){
+    if(typeof co==="undefined"||!co)throw new Error(TT("먼저 기업을 여세요","Open a company first"));
+    var V=typeof valData!=="undefined"&&valData&&valData.key===valCoKey(co)?valData:null;
+    prog(TT("재무제표 받는 중…","Loading statements…"));
+    var both=await Promise.all([stmts("annual"),stmts("quarter")]),SA=both[0],SQ=both[1];
+    if(!SA||!SA.statements)throw new Error(TT("연간 재무제표를 받지 못했습니다","Annual statements unavailable"));
+    var per=(SA.periods||[]).slice(-5),keys=per.map(function(p){return p.key}),Y=per.map(function(p){return String(p.key).replace(/^FY/,"")});
+    var st=SA.statements,IS=st["손익계산서"]||st.IS||st.income,BS=st["재무상태표"]||st.BS||st.balance,CF=st["현금흐름표"]||st.CF||st.cash;
+    var g=function(rows,res){return pick(rows,res,keys)};
+    var vf=function(name){if(!V||!V.f||!V.f.ends||!V.f[name])return null;var E=V.f.ends;return per.map(function(p){var i=E.indexOf(p.end);return i>=0?V.f[name][i]:null})};
+    var A={rev:g(IS,[/^(매출액|수익\(매출액\)|영업수익|매출)$/,/^(Total )?revenues?$/i])||vf("revSeries"),cogs:g(IS,[/^매출원가$/,/^cost of (revenue|sales|goods)/i]),gp:g(IS,[/^매출총이익$/,/^gross profit/i]),sga:g(IS,[/^판매비와관리비$/,/^(selling|SG&A)/i]),op:g(IS,[/^영업이익(\(손실\))?$/,/^operating income/i])||vf("opSeries"),
+      intExp:g(IS,[/^(이자비용|금융비용)$/,/^interest expense/i]),pretax:g(IS,[/^법인세(비용)?차감전/,/^(income before|pre-?tax)/i])||vf("pretaxSeries"),tax:g(IS,[/^법인세비용$/,/^income tax/i])||vf("taxSeries"),
+      ni:g(IS,[/^지배주주 ?순이익$/,/^지배기업 ?소유주지분$/,/^net income attributable/i,/^당기순이익$/,/^net income$/i])||vf("netSeries"),eps:g(IS,[/^기본주당이익$/,/^(basic )?EPS/i,/^기본주당순이익/])||vf("epsSeries"),
+      ta:g(BS,[/^자산총계$/,/^total assets/i]),ca:g(BS,[/^유동자산$/,/^(total )?current assets/i]),cash:vf("cashSeries")||g(BS,[/^현금(및)?현금성자산$/,/^현금성자산$/,/^cash/i]),ar:g(BS,[/^매출채권/,/receivable/i]),inv:g(BS,[/^재고자산$/,/^inventor/i]),cl:g(BS,[/^유동부채$/,/^(total )?current liabilities/i]),ap:g(BS,[/^매입채무/,/payable/i]),tl:g(BS,[/^부채총계$/,/^total liabilities$/i]),
+      debt:vf("debtSeries")||sumRows(BS,/^(단기차입금|유동성장기부채|유동성장기차입금|장기차입금|사채|Short-term debt|Long-term debt)$/i,keys),eq:g(BS,[/^지배주주지분$/,/^지배기업 ?소유주지분$/,/^equity attributable/i,/^자본총계$/,/^total (stockholders'? )?equity/i])||vf("eqSeries"),
+      cfo:g(CF,[/^영업활동 ?(으로 인한 )?현금흐름$/,/^영업활동순현금흐름/,/^(net )?cash (provided by|from) operat/i]),capex:g(CF,[/^유형자산(의)? ?취득$/,/^(capital expend|purchases? of property)/i]),divPaid:g(CF,[/^배당금(의)? ?지급$/,/^dividends paid/i]),da:vf("depSeries")||g(CF,[/^감가상각비$/,/^depreciation/i])};
+    A.shares=A.ni&&A.eps?A.ni.map(function(v,i){return fin(v)&&fin(A.eps[i])&&A.eps[i]?v/A.eps[i]:null}):null;
+    var shNow=V&&V.shares||(coFull&&coFull.shares&&coFull.shares.value)||null;if(shNow){A.shares=A.shares||keys.map(function(){return null});A.shares[A.shares.length-1]=shNow;for(var i=0;i<A.shares.length;i++)if(!fin(A.shares[i]))A.shares[i]=shNow}
+    var C=null;try{C=consNorm((CONS[consId(co)]||{}).d,co.market)}catch(e){}
+    var td=new Date().toISOString().slice(0,10),E=C&&C.years?C.years.filter(function(y){return y.e&&y.end>td}).slice(0,2):[];
+    var FY=E.map(function(y){return y.y+"F"}),F={rev:E.map(function(y){return y.rev}),op:E.map(function(y){return y.op}),ni:E.map(function(y){return y.ni}),eps:E.map(function(y){return y.eps}),dps:E.map(function(y){return y.dps})};
+    A.dps=keys.map(function(k,i){var y=C&&C.years?C.years.filter(function(x){return String(x.y)===String(Y[i])})[0]:null;return y&&fin(y.dps)?y.dps:null});
+    var stm={is:table(IS,keys,Y),bs:table(BS,keys,Y),cf:table(CF,keys,Y)},stq=null;
+    if(SQ&&SQ.statements&&SQ.periods){var qp=SQ.periods.slice(-8),qk=qp.map(function(p){return p.key}),ql=qp.map(function(p){return p.label||p.key}),s2=SQ.statements;stq={is:table(s2["손익계산서"]||s2.IS,qk,ql),bs:table(s2["재무상태표"]||s2.BS,qk,ql),cf:table(s2["현금흐름표"]||s2.CF,qk,ql)}}
+    prog(TT("주가 · 지수 받는 중…","Loading prices…"));var px=await prices();
+    if(typeof cmpLoad==="function"){try{await Promise.race([cmpLoad(),new Promise(function(r){setTimeout(r,9000)})])}catch(e){}}
+    var peers=peersOf();
+    var seg=null;if(co.market==="US"&&co.cik){prog(TT("사업 부문 받는 중…","Loading segments…"));try{var sg=await edgeCall("co-seg",{cik:co.cik});if(sg&&sg.found)seg={end:(sg.seg||sg.geo||{}).end,seg:sg.seg&&sg.seg.rows,geo:sg.geo&&sg.geo.rows}}catch(e){}}
+    var self=peers.filter(function(p){return p.self})[0],cons=null;if(self&&fin(self.tgt))cons={lo:self.tgt*.85,hi:self.tgt*1.15};
+    var kr=co.market==="KR";
+    return{lang:typeof isEn==="function"&&isEn()?"en":"ko",
+      meta:{name:co.name||co.code,ticker:co.code||"",market:co.market,exch:px.sym&&/\.KQ$/.test(px.sym)?"KOSDAQ":kr?"KOSPI":"",sector:"",currency:kr?"KRW":"USD",date:td},
+      years:Y,fyears:FY,A:A,F:F,stm:stm,stq:stq,peers:peers,px:px,seg:seg,cons:cons,auto:autoText(),imgs:imgs(),
+      sources:[[TT("재무제표","Statements"),(kr?"DART ":"SEC EDGAR ")+(SA.basis||"")],[TT("주가 · 지수","Prices"),"Yahoo Finance "+TT("일간 종가 (5년)","daily close (5Y)")],[TT("컨센서스","Consensus"),E.length?TT("터미널 컨센서스 (증권사 평균)","Terminal consensus"):TT("없음","n/a")],[TT("피어","Peers"),peers.length?(window.__sxDD&&!(typeof CMP!=="undefined"&&CMP.peers&&CMP.peers.length)?TT("딥다이브 컴스 (Yahoo 시세)","Deep dive comps"):TT("터미널 컴스 (공시 재무 · 최근 4분기)","Terminal comps (TTM filings)")):TT("없음 · 컴스에서 피어를 추가하세요","none")]]}}
+  var busy=false;
+  async function run(btn){if(busy)return;busy=true;var t0=btn?btn.textContent:"";var prog=function(m){if(btn)btn.textContent=m};
+    try{prog(TT("엑셀 준비 중…","Preparing…"));await libs();var D=await collect(prog);prog(TT("엑셀 만드는 중…","Building…"));var u8=await SXBook.build(D,{ExcelJS:ExcelJS,JSZip:JSZip});
+      var b=new Blob([u8],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),nm=(D.meta.name||"company").replace(/[\\\/:*?"<>|]/g,"")+"_"+TT("기업분석","analysis")+"_"+D.meta.date.replace(/-/g,"")+".xlsx";
+      if(typeof saveBlob==="function")saveBlob(b,nm);else{var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nm;a.click()}
+      if(typeof toast==="function")toast(esc(TT("기업 분석 엑셀을 받았습니다","Excel downloaded")))}
+    catch(e){console.warn("sxxl",e);if(typeof toast==="function")toast(esc(TT("엑셀을 만들지 못했습니다: ","Excel failed: ")+(e&&e.message||e)))}
+    finally{busy=false;if(btn)btn.textContent=t0}}
+  window.sxExcel=run;
+  /* 재무제표 화면 버튼: '재무 CSV' 옆 */
+  function place(){var b=[].slice.call(document.querySelectorAll("button")).filter(function(x){return/^재무 CSV$|^Financials CSV$|^재무 CSV/.test(x.textContent.trim())&&x.offsetParent})[0];if(!b||b.parentNode.querySelector(".sx-xl"))return;var n=document.createElement("button");n.type="button";n.className=b.className+" sx-xl";n.textContent=TT("기업 분석 엑셀","Company Excel");n.title=TT("요약 · 재무 · 분석 지표 · 추정 모델 · 밸류에이션 · 피어 · 주가 시트를 한 파일로","Summary, financials, ratios, model, valuation, comps, price in one workbook");n.onclick=function(){run(n)};b.insertAdjacentElement("afterend",n)}
+  /* 딥다이브 기업 분석 탭 버튼 */
+  function placeDD(){var h=document.querySelector(".ddco-h");if(!h||h.querySelector(".sx-xl"))return;var fa=h.querySelector("[data-fa]");if(!fa)return;var n=document.createElement("button");n.type="button";n.className="btn-sm sx-xl";n.textContent=TT("기업 분석 엑셀","Company Excel");n.onclick=function(e){e.stopPropagation();var sym=fa.getAttribute("data-fa"),code=String(sym).replace(/\.(KS|KQ)$/,"");try{window.__sxDD={rows:(typeof DD!=="undefined"&&DD.rows||[]).slice()}}catch(x){}n.textContent=TT("기업 여는 중…","Opening…");try{ddFa(sym)}catch(x){}
+      waitFor(function(){return typeof co!=="undefined"&&co&&String(co.code||"").toUpperCase()===code.toUpperCase()&&typeof valData!=="undefined"&&valData&&valData.key===valCoKey(co)},25000).then(function(ok){n.textContent=TT("기업 분석 엑셀","Company Excel");if(!ok){if(typeof toast==="function")toast(esc(TT("기업 재무를 열지 못했습니다","Could not open company")));return}setTimeout(function(){var b2=document.querySelector(".sx-xl:not(.ddx)");run(b2||null).then(function(){window.__sxDD=null})},1200)})};n.classList.add("ddx");fa.insertAdjacentElement("afterend",n)}
+  var pend=0;try{new MutationObserver(function(){if(pend)return;pend=setTimeout(function(){pend=0;try{place();placeDD()}catch(e){}},700)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+  var st=document.createElement("style");st.textContent=".ddco-h .sx-xl{margin-left:8px}";document.head.appendChild(st);
+})();
