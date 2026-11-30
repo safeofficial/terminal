@@ -4510,3 +4510,22 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   var st=document.createElement("style");st.textContent="#cwRoot .cw-rst{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:5;width:30px;height:30px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--border);background:var(--gl-solid,var(--card,#fff));color:var(--text);cursor:pointer;opacity:.6;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0}#cwRoot .cw-rst:hover{opacity:1;color:var(--primary)}#cwRoot .cw-rst svg{width:16px;height:16px}";
   document.head.appendChild(st);go();
 })();
+;/* kyfix: 모든 캔들 차트(echarts) - 이동 · 스크롤할 때 고가·저가에 맞춰 위아래가 다시 맞춰지지 않게 (처음 · 종목 바꿀 때 · 더블클릭 때만 맞춤) */
+(function(){
+  if(window.__kyFix)return;window.__kyFix=1;
+  var tries=0,go=function(){if(typeof tvAutoY!=="function"||typeof tvCandleIdx!=="function"||typeof zoomIndexFor!=="function"){if(++tries<120)setTimeout(go,500);return}
+    var o0=tvAutoY;
+    var info=function(c){var o=c.getOption(),si=tvCandleIdx(o);if(si<0)return null;var S=o.series[si],xi=S.xAxisIndex||0,yi=S.yAxisIndex||0,xa=(o.xAxis||[])[xi]||{},ya=(o.yAxis||[])[yi]||{};return{o:o,yi:yi,yz:zoomIndexFor(o,{axis:"y",i:yi}),key:String((xa.data||[])[0])+"|"+String(S.name||"")+"|"+String(ya.type||"")}};
+    var ext=function(c,yi){try{var e=c.getModel().getComponent("yAxis",yi).axis.scale.getExtent();return isFinite(e[0])&&isFinite(e[1])&&e[1]>e[0]?[e[0],e[1]]:null}catch(x){return null}};
+    var put=function(c,I){if(I.yz<0||!c.__kyLock)return;c.__kyRs=1;c.__tvBusy=true;try{c.dispatchAction({type:"dataZoom",dataZoomIndex:I.yz,startValue:c.__kyLock[0],endValue:c.__kyLock[1]})}catch(x){}c.__tvBusy=false;c.__kyRs=0};
+    var hook=function(c){if(c.__kyHook)return;c.__kyHook=1;
+      try{c.on("datazoom",function(){if(!c.__kyLock||c.__kyRs)return;setTimeout(function(){try{var I=info(c);if(!I)return;var e=ext(c,I.yi);if(e)c.__kyLock=e}catch(x){}},0)})}catch(x){}
+      try{c.getZr().on("dblclick",function(){c.__kyLock=null;c.__kyKey=null})}catch(x){}
+      try{var so=c.setOption;c.setOption=function(op,nm){var r=so.apply(this,arguments);try{if(c.__kyLock&&(nm===true||nm&&nm.notMerge)){var I=info(c);if(I&&I.key===c.__kyKey)put(c,I);else if(I){c.__kyLock=null}}}catch(x){}return r}}catch(x){}};
+    var nw=function(c){try{if(!c||c.__tvBusy||(c.isDisposed&&c.isDisposed()))return o0.apply(this,arguments);var I=info(c);if(!I)return o0.apply(this,arguments);hook(c);
+        if(c.__kyKey!==I.key){c.__kyKey=I.key;c.__kyLock=null}
+        if(c.__kyLock){put(c,I);return}
+        var r=o0.apply(this,arguments);clearTimeout(c.__kyT);c.__kyT=setTimeout(function(){try{var J=info(c);if(J&&J.key===c.__kyKey){var e=ext(c,J.yi);if(e)c.__kyLock=e}}catch(x){}},480);return r}catch(e){return o0.apply(this,arguments)}};
+    try{tvAutoY=nw}catch(e){}window.tvAutoY=nw};
+  go();
+})();
