@@ -4475,10 +4475,29 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     TAB_GROUP_OF.tvc="invest";if(ALL_PANES.indexOf("tvc")<0)ALL_PANES.push("tvc");
     var mk=function(){if(document.getElementById("pane-tvc"))return;var b=document.getElementById("pane-book")||document.getElementById("pane-trading");if(!b)return;var p=document.createElement("div");p.id="pane-tvc";p.className="hidden";b.parentNode.insertBefore(p,b.nextSibling)};mk();
     var ld=function(src){return new Promise(function(res,rej){if(document.querySelector('script[data-sx="'+src+'"]'))return res();var s=document.createElement("script");s.src=src;s.setAttribute("data-sx",src);s.onload=function(){res()};s.onerror=rej;document.head.appendChild(s)})};
-    var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=13");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
+    var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=14");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
     var s0=showTab;showTab=function(n){mk();var r=s0.apply(this,arguments);if(n==="tvc")go();return r};try{window.showTab=showTab}catch(e){}
     try{if(typeof curTab!=="undefined"&&curTab&&typeof renderSubTabs==="function")renderSubTabs(curTab)}catch(e){}
   }catch(e){console.warn("tvcreg",e)}};
   if(isF())reg();
   else{var n=0,iv=setInterval(function(){if(isF()){clearInterval(iv);reg()}else if(++n>180)clearInterval(iv)},1000)}
+})();
+;/* cwfix: 종목 팝업 차트 - 알아서 움직이지 않게 + 중앙 하단 초기화 버튼 */
+(function(){
+  if(window.__cwFix)return;window.__cwFix=1;
+  var tries=0,go=function(){if(typeof cwDraw!=="function"||typeof CW==="undefined"){if(++tries<120)setTimeout(go,500);return}
+    var d1=window.cwDraw||cwDraw;
+    var nd=function(keep){
+      var r=d1.apply(this,arguments);
+      try{if(!CW.yMan&&CW.bars&&CW.bars.length){clearTimeout(CW.__frz);CW.__frz=setTimeout(function(){CW.yMan=1},80)}btn()}catch(e){}
+      return r};
+    try{cwDraw=nd}catch(e){}window.cwDraw=nd};
+  var reset=function(){if(typeof CW==="undefined"||!CW.ch)return;CW.yMan=0;CW.zv=null;CW.zn=0;try{window.cwDraw(false)}catch(e){}};
+  var btn=function(){var m=document.querySelector("#cwRoot .cw-main");if(!m||m.querySelector(".cw-rst"))return;if(getComputedStyle(m).position==="static")m.style.position="relative";
+    var b=document.createElement("button");b.type="button";b.className="cw-rst";b.title=(typeof T==="function"?T("차트 보기 초기화 (Alt+R)","Reset chart view (Alt+R)"):"Reset");
+    b.innerHTML='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 9A5.5 5.5 0 1 1 12.9 5.1"/><path d="M13.5 2.5v3h-3"/></svg>';
+    b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();reset()});m.appendChild(b)};
+  document.addEventListener("keydown",function(e){if(e.altKey&&!e.ctrlKey&&(e.key||"").toLowerCase()==="r"){var r=document.getElementById("cwRoot");if(r&&!r.classList.contains("hidden")){e.preventDefault();reset()}}});
+  var st=document.createElement("style");st.textContent="#cwRoot .cw-rst{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:5;width:30px;height:30px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--border);background:var(--gl-solid,var(--card,#fff));color:var(--text);cursor:pointer;opacity:.6;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0}#cwRoot .cw-rst:hover{opacity:1;color:var(--primary)}#cwRoot .cw-rst svg{width:16px;height:16px}";
+  document.head.appendChild(st);go();
 })();
