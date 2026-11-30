@@ -4463,11 +4463,12 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   var pend=0;try{new MutationObserver(function(){if(pend)return;pend=setTimeout(function(){pend=0;try{place();placeDD()}catch(e){}},700)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   var st=document.createElement("style");st.textContent=".ddco-h .sx-xl{margin-left:8px}";document.head.appendChild(st);
 })();
-;/* tvcreg: 트레이딩 › 차트 탭 */
+;/* tvcreg: 트레이딩 › 차트 탭 (설립자만 보임, 또는 ?tvc=1) */
 (function(){
   if(window.__tvcReg)return;window.__tvcReg=1;
-  /* 숨김: 주소에 ?tvc=1 붙일 때만 탭 표시 */
-  try{if(!/[?&]tvc=1/.test(location.search))return}catch(e){return}
+  var isF=function(){try{return/[?&]tvc=1/.test(location.search)||(typeof CLUB!=="undefined"&&!!CLUB&&CLUB.pos==="founder")}catch(e){return false}};
+  var on=false;
+  var reg=function(){if(on)return;on=true;
   try{if(typeof TAB_GROUPS==="undefined"||!TAB_GROUPS.invest)return;
     var en=typeof isEn==="function"&&isEn();
     if(!TAB_GROUPS.invest.tabs.some(function(t){return t[0]==="tvc"}))TAB_GROUPS.invest.tabs.splice(1,0,["tvc",en?"Chart":"차트"]);
@@ -4476,5 +4477,8 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     var ld=function(src){return new Promise(function(res,rej){if(document.querySelector('script[data-sx="'+src+'"]'))return res();var s=document.createElement("script");s.src=src;s.setAttribute("data-sx",src);s.onload=function(){res()};s.onerror=rej;document.head.appendChild(s)})};
     var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=4");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
     var s0=showTab;showTab=function(n){mk();var r=s0.apply(this,arguments);if(n==="tvc")go();return r};try{window.showTab=showTab}catch(e){}
-  }catch(e){console.warn("tvcreg",e)}
+    try{if(typeof curTab!=="undefined"&&curTab&&typeof renderSubTabs==="function")renderSubTabs(curTab)}catch(e){}
+  }catch(e){console.warn("tvcreg",e)}};
+  if(isF())reg();
+  else{var n=0,iv=setInterval(function(){if(isF()){clearInterval(iv);reg()}else if(++n>180)clearInterval(iv)},1000)}
 })();
