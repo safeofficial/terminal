@@ -65,7 +65,7 @@
     return best}
   /* magnet */
   function snap(x,y){var l=chart.timeScale().coordinateToLogical(x),p=cs.coordinateToPrice(y);if(l==null||p==null)return null;var t;
-    if(S.magnet){var i=Math.round(l);if(i>=0&&i<data.length){var b=data[i],best=null,bd=1e9;[b.open,b.high,b.low,b.close].forEach(function(v){var dy=Math.abs(Yp(v)-y);if(dy<bd){bd=dy;best=v}});t=times[i];if(S.magnet===2||bd<=48)p=best}else t=l2t(Math.round(l))}
+    if(S.magnet){var i=Math.round(l);if(i>=0&&i<data.length){var b=data[i],best=null,bd=1e9;[b.open,b.high,b.low,b.close].forEach(function(v){var dy=Math.abs(Yp(v)-y);if(dy<bd){bd=dy;best=v}});t=times[i];var yH=Yp(b.high),yL=Yp(b.low),inC=yH!=null&&yL!=null&&y>=Math.min(yH,yL)-24&&y<=Math.max(yH,yL)+24;if(S.magnet===2||inC||bd<=48)p=best}else t=l2t(Math.round(l))}
     else t=l2t(l);return{t:t,p:p}}
   /* ---------- primitive (draws inside chart) ---------- */
   function Prim(){var self=this;this.req=null;this.attached=function(o){self.req=o.requestUpdate};this.detached=function(){};this.updateAllViews=function(){};
@@ -99,7 +99,7 @@
           if(st.labV==="m"){var tw=ctx.measureText(txt).width,bx=ctx.textAlign==="left"?fx-2:ctx.textAlign==="right"?fx-tw-2:fx-tw/2-2;ctx.fillStyle=C.dk||C.bb?"rgba(17,20,28,.85)":"rgba(255,255,255,.85)";ctx.fillRect(bx,yy-(st.fs||12)/2-1,tw+4,(st.fs||12)+2)}
           ctx.fillStyle=x.c;ctx.fillText(txt,fx,yy)});ctx.textAlign="left";ctx.textBaseline="alphabetic"}
         hl()}});
-    ctx.globalAlpha=1;if(place&&place.ghost&&S.magnet){var g=place.ghost;ctx.beginPath();ctx.arc(g.x,g.y,3,0,Math.PI*2);ctx.fillStyle=C.pri;ctx.fill()}}
+    ctx.globalAlpha=1;if(S.tool&&!place&&cur&&cur.ghost&&S.magnet){var g0=cur.ghost;ctx.beginPath();ctx.arc(g0.x,g0.y,3.5,0,Math.PI*2);ctx.fillStyle=C.pri;ctx.fill()}if(place&&place.ghost&&S.magnet){var g=place.ghost;ctx.beginPath();ctx.arc(g.x,g.y,3,0,Math.PI*2);ctx.fillStyle=C.pri;ctx.fill()}}
   var fmtP=function(v){if(v===0)return"0";var a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString():a>=10?v.toFixed(2):v.toFixed(3)};
   /* ---------- interaction ---------- */
   function rel(e,box){var r=box.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
@@ -118,6 +118,7 @@
       else if(sel){sel=null;redraw();tbUi()}},true);
     box.addEventListener("pointermove",function(e){use(PP);var p=rel(e,box);try{var nv=PP.el.querySelector(".tvc-nav"),ph=box.clientHeight-28;if(nv)nv.classList.toggle("on",!S.tool&&!place&&!drag&&p.y>ph-80&&p.y<=ph+4)}catch(x){}
       if(place){var sp=snap(p.x,p.y);if(sp){place.d.pts[place.k]=sp;place.ghost=px(sp)}redraw();return}
+      if(S.tool){var sg=inPane(p)?snap(p.x,p.y):null;PP.ghost=sg?px(sg):null;box.style.cursor="crosshair";redraw();return}
       if(drag){var sp2=snap(p.x,p.y);if(!sp2||!drag.start)return;if(drag.h>=0){drag.d.pts[drag.h]=sp2}else{var dl=t2l(sp2.t)-t2l(drag.start.t),dp=sp2.p-drag.start.p;drag.d.pts=drag.orig.map(function(q){return{t:l2t(t2l(q.t)+dl),p:q.p+dp}})}drag.moved=1;redraw();return}
       if(!inPane(p)){if(hover){hover=null;redraw()}return}var h=hit(p),was=hover;hover=h;box.style.cursor=S.tool?"crosshair":h?(h.d.lk?"pointer":h.h>=0?"move":"pointer"):"";if((was&&was.d)!==(h&&h.d)||(was&&was.h)!==(h&&h.h))redraw()},true);
     var up=function(){use(PP);viewSoon(PP);if(drag){if(drag.moved)snapH(drag.pre);drag=null;lock(false);save();redraw()}};box.addEventListener("pointerup",up,true);box.addEventListener("pointercancel",up,true);
@@ -133,7 +134,8 @@
     if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[a-z0-9가-힣]$/i.test(e.key||"")){e.preventDefault();sdOpen(e.key);return}
     if(e.key==="Escape"){if(place){place=null;lock(false)}setTool(null);sel=null;menuClose();redraw();tbUi()}
     if((e.key==="Delete"||e.key==="Backspace")&&sel){delSel();e.preventDefault()}}
-  function setTool(t){S.tool=t;place=null;if(t&&S.hideD){S.hideD=0;save()}if(chart)lock(false);tbUi();if(root)root.querySelectorAll(".tvc-ch").forEach(function(x){x.style.cursor=t?"crosshair":""});redraw()}
+  function chMode(){PN.forEach(function(P){var c=P===cur?chart:P.chart;try{if(c)c.applyOptions({crosshair:{mode:S.tool&&S.magnet?3:0}})}catch(e){}if(!S.tool)P.ghost=null})}
+  function setTool(t){S.tool=t;place=null;setTimeout(chMode,0);if(t&&S.hideD){S.hideD=0;save()}if(chart)lock(false);tbUi();if(root)root.querySelectorAll(".tvc-ch").forEach(function(x){x.style.cursor=t?"crosshair":""});redraw()}
   /* ---------- UI ---------- */
   var sv=function(p,f){return'<svg viewBox="0 0 28 28" fill="'+(f||"none")+'" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">'+p+"</svg>"};
   var ICON={cur:sv('<path d="M14 4v8M14 16v8M4 14h8M16 14h8"/>'),
@@ -220,9 +222,9 @@
       if(b.hasAttribute("data-fo")){var fo=b.getAttribute("data-fo");
         if(fo==="line")return menu(b,[{h:TT("선","Lines")}].concat(LINES.map(function(t){return{k:t,t:nm(t),ic:ICON[t],on:S.tool===t,sc:{trend:"Alt+T",hline:"Alt+H",vline:"Alt+V"}[t]||""}})),function(k){S.grp.line=k;save();setTool(k)},0,"r");
         if(fo==="eye"){var nh=draws().filter(function(d){return d.hid}).length;return menu(b,[{k:"all",t:S.hideD?TT("모든 그림 보이기","Show all drawings"):TT("모든 그림 숨기기","Hide all drawings"),ic:S.hideD?ICON.eye:ICON.eyeoff},{k:"unhide",t:TT("숨긴 그림 다시 보이기","Show hidden drawings")+" ("+nh+")",ic:ICON.eye}],function(k){if(k==="all"){S.hideD=S.hideD?0:1;if(S.hideD){sel=null;hover=null}}else{if(nh){snapH();draws().forEach(function(d){d.hid=0})}S.hideD=0}save();redraw();tbUi()},0,"r")}
-        if(fo==="mag")return menu(b,[{k:"1",t:TT("약한 자석 (가까울 때만)","Weak magnet"),ic:ICON.mag,on:S.magnet&&S.magMode===1},{k:"2",t:TT("강한 자석 (항상 시고저종)","Strong magnet"),ic:ICON.mag,on:S.magnet&&S.magMode===2}],function(k){S.magMode=+k;S.magnet=+k;save();tbUi()},0,"r")}
+        if(fo==="mag")return menu(b,[{k:"1",t:TT("약한 자석 (가까울 때만)","Weak magnet"),ic:ICON.mag,on:S.magnet&&S.magMode===1},{k:"2",t:TT("강한 자석 (항상 시고저종)","Strong magnet"),ic:ICON.mag,on:S.magnet&&S.magMode===2}],function(k){S.magMode=+k;S.magnet=+k;save();tbUi();chMode()},0,"r")}
       if(b.hasAttribute("data-tool")){var t=b.getAttribute("data-tool");setTool(t==="cur"?null:S.tool===t?null:t);return}
-      if(b.hasAttribute("data-mag")){S.magnet=S.magnet?0:(S.magMode||1);save();tbUi();return}
+      if(b.hasAttribute("data-mag")){S.magnet=S.magnet?0:(S.magMode||1);save();tbUi();chMode();return}
       if(b.hasAttribute("data-lockd")){S.lockD=S.lockD?0:1;if(S.lockD){sel=null;hover=null}save();redraw();tbUi();hint(S.lockD?TT("모든 그림이 잠겼습니다","Drawings locked"):"");return}
       if(b.hasAttribute("data-hided")){S.hideD=S.hideD?0:1;if(S.hideD){sel=null;hover=null}save();redraw();tbUi();return}
       if(b.hasAttribute("data-del")){if(sel)delSel();else if(draws().length&&confirmClear()){snapH();S.draw[sym]=[];save();redraw();tbUi()}return}
@@ -454,7 +456,7 @@
       else if(x==="def"){if(isF)S.defFib=JSON.parse(JSON.stringify(st));else S.defRay=JSON.parse(JSON.stringify(st));save();b.textContent=TT("저장됨","Saved")}
       else if(x==="reset"){d.st=isF?FIBDEF():RAYDEF();save();w.remove();redraw();dlg(d)}});
     w.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();close(false)}if(e.key==="Enter"&&e.target.tagName!=="SELECT"){close(true)}})}
-  window.SXTVC={init:init,open:open,theme:function(){var a=cur;PN.forEach(function(P){use(P);if(chart&&data.length){mkChart();paint()}});use(a)}};
+  window.SXTVC={_d:function(){return data},init:init,open:open,theme:function(){var a=cur;PN.forEach(function(P){use(P);if(chart&&data.length){mkChart();paint()}});use(a)}};
   var SOL="var(--gl-solid,var(--card,#fff))",HV="color-mix(in srgb,var(--text) 8%,transparent)",ON="color-mix(in srgb,var(--primary) 16%,transparent)";
   var st=document.createElement("style");st.textContent=
     ".card.tvc,#pane-tvc .card.tvc,html[data-skin] #pane-tvc .card.tvc,html[data-theme] #pane-tvc .card.tvc{padding:0!important;overflow:hidden;border-radius:0!important;border:0!important;border-top:1px solid var(--border)!important;box-shadow:none!important;margin:0!important}.card.tvc.tvc-full,.card.tvc:fullscreen{background:var(--bg,#0d0f14);border-radius:0}"+
