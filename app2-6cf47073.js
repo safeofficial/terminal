@@ -4496,7 +4496,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     ch.getZr().on("dblclick",function(){unlock();lockSoon()})};
   var tries=0,go=function(){if(typeof cwDraw!=="function"||typeof CW==="undefined"){if(++tries<120)setTimeout(go,500);return}
     var d1=window.cwDraw||cwDraw;
-    var nd=function(keep){var r=d1.apply(this,arguments);try{wrap(CW.ch);if(!CW.__lk&&CW.bars&&CW.bars.length)lockSoon();btn()}catch(e){}return r};
+    var nd=function(keep){var r=d1.apply(this,arguments);try{wrap(CW.ch);if(!CW.__lk&&CW.bars&&CW.bars.length)lockSoon();btn();setTimeout(place,30)}catch(e){}return r};
     try{cwDraw=nd}catch(e){}window.cwDraw=nd;
     if(typeof cwLoad==="function"){var l1=window.cwLoad||cwLoad,nl=function(){try{unlock()}catch(e){}return l1.apply(this,arguments)};try{cwLoad=nl}catch(e){}window.cwLoad=nl}};
   var reset=function(){if(typeof CW==="undefined"||!CW.ch)return;unlock();CW.zv=null;CW.zn=0;try{window.cwDraw(false)}catch(e){}};
@@ -4504,6 +4504,8 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     var b=document.createElement("button");b.type="button";b.className="cw-rst";b.title=(typeof T==="function"?T("차트 보기 초기화 (Alt+R)","Reset chart view (Alt+R)"):"Reset");
     b.innerHTML='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 9A5.5 5.5 0 1 1 12.9 5.1"/><path d="M13.5 2.5v3h-3"/></svg>';
     b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();reset()});m.appendChild(b)};
+  var place=function(){try{var m=document.querySelector("#cwRoot .cw-main"),b=m&&m.querySelector(".cw-rst"),el=document.getElementById("cwChart");if(!b||!el||!CW.ch)return;var r=CW.ch.getModel().getComponent("grid",0).coordinateSystem.getRect();if(!r||!r.width)return;b.style.left=(el.offsetLeft+r.x+r.width/2)+"px";b.style.top=(el.offsetTop+r.y+r.height-40)+"px";b.style.bottom="auto"}catch(x){}};
+  window.addEventListener("resize",function(){setTimeout(place,120)});
   document.addEventListener("keydown",function(e){if(e.altKey&&!e.ctrlKey&&(e.key||"").toLowerCase()==="r"){var r=document.getElementById("cwRoot");if(r&&!r.classList.contains("hidden")){e.preventDefault();reset()}}});
   var st=document.createElement("style");st.textContent="#cwRoot .cw-rst{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:5;width:30px;height:30px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--border);background:var(--gl-solid,var(--card,#fff));color:var(--text);cursor:pointer;opacity:.6;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0}#cwRoot .cw-rst:hover{opacity:1;color:var(--primary)}#cwRoot .cw-rst svg{width:16px;height:16px}";
   document.head.appendChild(st);go();
