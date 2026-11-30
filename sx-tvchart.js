@@ -167,7 +167,7 @@
       redraw()};
     w.addEventListener("input",function(e){apply(e.target)});w.addEventListener("change",function(e){apply(e.target)});
     var close=function(keep){if(!keep){d.st=JSON.parse(bak)}else save();w.remove();redraw()};
-    w.addEventListener("click",function(e){var b=e.target.closest("[data-x]");if(e.target===w){close(false);return}if(!b)return;var x=b.getAttribute("data-x");
+    w.addEventListener("click",function(e){var b=e.target.closest("[data-x]");if(!b)return;var x=b.getAttribute("data-x");
       if(x==="close"||x==="cancel")close(false);else if(x==="ok")close(true);
       else if(x==="def"){if(isF)S.defFib=JSON.parse(JSON.stringify(st));else S.defRay=JSON.parse(JSON.stringify(st));save();b.textContent=TT("저장됨","Saved")}
       else if(x==="reset"){d.st=isF?FIBDEF():RAYDEF();save();w.remove();redraw();dlg(d)}});
