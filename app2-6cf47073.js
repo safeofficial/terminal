@@ -4466,6 +4466,8 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
 ;/* tvcreg: 트레이딩 › 차트 탭 */
 (function(){
   if(window.__tvcReg)return;window.__tvcReg=1;
+  /* 숨김: 주소에 ?tvc=1 붙일 때만 탭 표시 */
+  try{if(!/[?&]tvc=1/.test(location.search))return}catch(e){return}
   try{if(typeof TAB_GROUPS==="undefined"||!TAB_GROUPS.invest)return;
     var en=typeof isEn==="function"&&isEn();
     if(!TAB_GROUPS.invest.tabs.some(function(t){return t[0]==="tvc"}))TAB_GROUPS.invest.tabs.splice(1,0,["tvc",en?"Chart":"차트"]);
