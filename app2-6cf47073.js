@@ -4475,7 +4475,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     TAB_GROUP_OF.tvc="invest";if(ALL_PANES.indexOf("tvc")<0)ALL_PANES.push("tvc");
     var mk=function(){if(document.getElementById("pane-tvc"))return;var b=document.getElementById("pane-book")||document.getElementById("pane-trading");if(!b)return;var p=document.createElement("div");p.id="pane-tvc";p.className="hidden";b.parentNode.insertBefore(p,b.nextSibling)};mk();
     var ld=function(src){return new Promise(function(res,rej){if(document.querySelector('script[data-sx="'+src+'"]'))return res();var s=document.createElement("script");s.src=src;s.setAttribute("data-sx",src);s.onload=function(){res()};s.onerror=rej;document.head.appendChild(s)})};
-    var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=23");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
+    var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=24");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
     var s0=showTab;showTab=function(n){mk();var r=s0.apply(this,arguments);if(n==="tvc")go();return r};try{window.showTab=showTab}catch(e){}
     try{if(typeof curTab!=="undefined"&&curTab&&typeof renderSubTabs==="function")renderSubTabs(curTab)}catch(e){}
   }catch(e){console.warn("tvcreg",e)}};
