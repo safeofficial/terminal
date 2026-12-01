@@ -4467,7 +4467,9 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
 ;/* tvcreg: 트레이딩 › 차트 탭 (설립자만 보임, 또는 ?tvc=1) */
 (function(){
   if(window.__tvcReg)return;window.__tvcReg=1;
-  var isF=function(){try{return/[?&]tvc=1/.test(location.search)||(typeof CLUB!=="undefined"&&!!CLUB&&CLUB.pos==="founder")}catch(e){return false}};
+  /* 설정 › 탭 공개 표에 트레이딩 › 차트 줄 (기본 숨김 = 설립자 · 학회장만) */
+  var visRow=function(){try{if(typeof TAB_VIS_DEF!=="undefined"&&!TAB_VIS_DEF.tvc)TAB_VIS_DEF.tvc="hidden";if(typeof TAB_VIS_ROWS==="undefined"||TAB_VIS_ROWS.some(function(r){return r[0]==="tvc"}))return;var ks=TAB_VIS_ROWS.map(function(r){return r[0]}),i=ks.indexOf("trading");TAB_VIS_ROWS.splice(i>=0?i+1:TAB_VIS_ROWS.length,0,["tvc","트레이딩","차트"])}catch(e){}};visRow();
+  var isF=function(){try{if(/[?&]tvc=1/.test(location.search))return true;if(typeof CLUB==="undefined"||!CLUB)return false;if(CLUB.pos==="founder")return true;var v=CLUB.vis&&CLUB.vis.tvc;return(v==="all"||v==="officer")&&typeof tabVisOk==="function"&&tabVisOk("tvc")}catch(e){return false}};
   var on=false;
   var reg=function(){if(on)return;on=true;
   try{if(typeof TAB_GROUPS==="undefined"||!TAB_GROUPS.invest)return;
@@ -4476,12 +4478,13 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     TAB_GROUP_OF.tvc="invest";if(ALL_PANES.indexOf("tvc")<0)ALL_PANES.push("tvc");
     var mk=function(){if(document.getElementById("pane-tvc"))return;var b=document.getElementById("pane-book")||document.getElementById("pane-trading");if(!b)return;var p=document.createElement("div");p.id="pane-tvc";p.className="hidden";b.parentNode.insertBefore(p,b.nextSibling)};mk();
     var ld=function(src){return new Promise(function(res,rej){if(document.querySelector('script[data-sx="'+src+'"]'))return res();var s=document.createElement("script");s.src=src;s.setAttribute("data-sx",src);s.onload=function(){res()};s.onerror=rej;document.head.appendChild(s)})};
-    var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=25");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
+    var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=26");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
     var s0=showTab;showTab=function(n){mk();var r=s0.apply(this,arguments);if(n==="tvc")go();return r};try{window.showTab=showTab}catch(e){}
     try{if(typeof curTab!=="undefined"&&curTab&&typeof renderSubTabs==="function")renderSubTabs(curTab)}catch(e){}
   }catch(e){console.warn("tvcreg",e)}};
   if(isF())reg();
-  else{var n=0,iv=setInterval(function(){if(isF()){clearInterval(iv);reg()}else if(++n>180)clearInterval(iv)},1000)}
+  else{var n=0,iv=setInterval(function(){visRow();if(isF()){clearInterval(iv);reg()}else if(++n>180)clearInterval(iv)},1000)}
+  setTimeout(visRow,3000);
 })();
 ;/* cwfix: 종목 팝업 차트 - 위아래 눈금이 알아서 움직이지 않게 + 중앙 하단 초기화 버튼 */
 (function(){
