@@ -4237,8 +4237,9 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     var endL=function(c,v){return{__keep:1,show:true,formatter:function(){return v.toFixed(1)},color:"#fff",backgroundColor:c,padding:[2,5],borderRadius:3,fontSize:10.5,fontWeight:700,fontFamily:F,distance:5,textBorderWidth:0,textShadowBlur:0,textBorderColor:"transparent"}};
     if(ST.ar==="c"&&ST.h>=160){box.style.width=ST.w?Math.min(ST.w,box.parentNode.clientWidth)+"px":"";box.style.height=ST.h+"px"}else{box.style.width="";var bw2=box.clientWidth||440;box.style.height=Math.round(bw2*(ST.ar==="21"?.5:.75))+"px"}
     var BG=normCol(ST.bg)||"#ffffff",DKB=lumOf(BG)<.5,TX=DKB?"#e8ebf2":"#1f2533",AX=DKB?"#aab1c0":"#6b7280",AL=DKB?"rgba(255,255,255,.28)":"#c7ccd6",SL=DKB?"rgba(255,255,255,.09)":"#eceef3",TI=DKB?"#9aa3b5":"#8a90a0";box.style.background=BG;
+    /* y축 숫자 폭만큼 왼쪽 여백 (1,000 같은 4자리도 안 잘리게) */var yMx=0;sA.concat(sB).forEach(function(x){var v=Math.abs(x[1]);if(v>yMx)yMx=v});cx2.font="400 10px "+F;var yL=Math.max(34,Math.ceil(cx2.measureText((Math.ceil(yMx*1.15/100)*100).toLocaleString("en-US")).width)+14);
     inst.setOption({__bbRaw:1,animation:false,backgroundColor:BG,textStyle:{fontFamily:F},
-      grid:{left:34,right:48,top:gTop,bottom:24,containLabel:false},
+      grid:{left:yL,right:48,top:gTop,bottom:24,containLabel:false},
       legend:{show:true,left:28,top:4,orient:vert?"vertical":"horizontal",itemWidth:14,itemHeight:2,icon:"rect",itemGap:vert?6:14,textStyle:{color:TX,fontSize:11.5,fontWeight:600,fontFamily:F,textBorderWidth:0},data:[nm,ixn]},
       title:{show:showT,right:6,top:5,text:TT("기간 시작 = 100","Rebased = 100"),textStyle:{color:TI,fontSize:10,fontWeight:500,fontFamily:F}},
       tooltip:{trigger:"axis",backgroundColor:"#fff",borderColor:"#d9dde6",textStyle:{color:"#1f2533",fontSize:11.5,fontFamily:F},valueFormatter:function(v){return v==null?"-":Number(v).toFixed(1)}},
