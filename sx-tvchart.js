@@ -58,7 +58,8 @@
   var tnum=function(t){return typeof t==="string"?Date.parse(t+"T00:00:00Z")/1e3:t};
   function t2l(t){var n=times.length;if(!n)return 0;if(t<=times[0])return(t-times[0])/Math.max(1,times[1]-times[0]||1);if(t>=times[n-1]){var step=n>1?times[n-1]-times[n-2]:86400;return n-1+(t-times[n-1])/(step||86400)}var lo=0,hi=n-1;while(hi-lo>1){var m=(lo+hi)>>1;if(times[m]<=t)lo=m;else hi=m}return lo+(t-times[lo])/Math.max(1,times[hi]-times[lo])}
   function l2t(l){var n=times.length;if(!n)return 0;if(l<=0)return times[0]+l*(n>1?times[1]-times[0]:86400);if(l>=n-1)return times[n-1]+(l-(n-1))*(n>1?times[n-1]-times[n-2]:86400);var i=Math.floor(l),f=l-i;return times[i]+f*(times[i+1]-times[i])}
-  var X=function(l){return chart.timeScale().logicalToCoordinate(l)},Yp=function(p){return cs.priceToCoordinate(p)};
+  /* 차트 라이브러리는 소수 위치(봉 사이)를 0 으로 돌려줌 - 양옆 봉 사이를 직접 나눠 계산 (다른 주기에서 그린 그림이 왼쪽 끝으로 몰리던 문제) */
+  var X=function(l){var ts=chart.timeScale();if(l==null||!isFinite(l))return null;var f=Math.floor(l);if(f===l)return ts.logicalToCoordinate(l);var a=ts.logicalToCoordinate(f),b=ts.logicalToCoordinate(f+1);if(a==null||b==null)return a!=null?a:b;return a+(b-a)*(l-f)},Yp=function(p){return cs.priceToCoordinate(p)};
   var draws=function(){return S.draw[sym]=S.draw[sym]||[]};
   /* undo / redo */
   var hs=function(){return HIST[sym]=HIST[sym]||{u:[],r:[]}};
@@ -69,7 +70,7 @@
   function px(pt){return{x:X(t2l(pt.t)),y:Yp(pt.p)}}
   function fibLines(d){var a=px(d.pts[0]),b=px(d.pts[1]);if(!d.pts[2])return[];var st=stOf(d),c=d.pts[2],lc=t2l(c.t),la=t2l(d.pts[0].t),lb=t2l(d.pts[1].t),base=lb===la?d.pts[0].p:d.pts[0].p+(d.pts[1].p-d.pts[0].p)*(lc-la)/(lb-la),off=c.p-base;
     return st.lv.filter(function(x){return x.on&&isFinite(+x.v)}).sort(function(x,y){return x.v-y.v}).map(function(f){return{k:+f.v,c:st.one||f.c,a:{x:a.x,y:Yp(d.pts[0].p+off*f.v)},b:{x:b.x,y:Yp(d.pts[1].p+off*f.v)}}})}
-  function span(a,b,W,eL,eR){if(a.x==null||b.x==null||a.y==null||b.y==null)return null;var L=a.x<=b.x?a:b,Rr=a.x<=b.x?b:a,dx=Rr.x-L.x,m=dx?(Rr.y-L.y)/dx:0;var s0=eL&&dx?{x:0,y:L.y-m*L.x}:L,e0=eR&&dx?{x:W,y:L.y+m*(W-L.x)}:Rr;return[s0,e0]}
+  function span(a,b,W,eL,eR){if(a.x==null||b.x==null||a.y==null||b.y==null)return null;var L=a.x<=b.x?a:b,Rr=a.x<=b.x?b:a,dx=Rr.x-L.x,m=dx?(Rr.y-L.y)/dx:0;var x0=Math.min(0,L.x),x1=Math.max(W,Rr.x);var s0=eL&&dx?{x:x0,y:L.y+m*(x0-L.x)}:L,e0=eR&&dx?{x:x1,y:L.y+m*(x1-L.x)}:Rr;return[s0,e0]}
   function extend(a,b,w){if(a.x==null||b.x==null||a.y==null||b.y==null)return null;var dx=b.x-a.x,dy=b.y-a.y;if(Math.abs(dx)<1e-6)return{x:a.x,y:dy>0?99999:-99999};var t=(w-a.x)/dx;if(t<1)t=1;return{x:a.x+dx*t,y:a.y+dy*t}}
   function segDist(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l2)):0;var x=a.x+t*dx,y=a.y+t*dy;return Math.hypot(p.x-x,p.y-y)}
   function hit(p){if(S.hideD||S.lockD)return null;var W=chart.paneSize(0).width,ds=draws(),best=null;
