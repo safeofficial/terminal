@@ -1,0 +1,45 @@
+;/* sxrpt: SAFE 리서치 - 홈페이지 보고서(reports) → 쪽 글(report_pages) · 요약(report_notes) → 딥다이브 'SAFE 리서치' 칸 + 세이피 답의 근거 */
+(function(){
+  if(window.__sxRpt)return;window.__sxRpt=1;
+  var RP={notes:null,at:0,busy:0,tried:{},pend:0};
+  var E=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  var TT=function(k,e){return typeof T==="function"?T(k,e):k};
+  var sbOk=function(){try{return typeof sb!=="undefined"&&!!sb}catch(e){return false}};
+  async function loadNotes(force){if(RP.notes&&!force&&Date.now()-RP.at<10*60e3)return RP.notes;if(!sbOk())return[];try{var r=await sb.from("report_notes").select("report_id,title,data,pages,updated_at");if(r.error){RP.off=1;RP.notes=[];return[]}RP.notes=(r.data||[]).filter(function(x){return x&&x.data});RP.at=Date.now()}catch(e){RP.notes=RP.notes||[]}return RP.notes}
+  /* 아직 정리 안 된 보고서를 한 번에 하나씩 (보고서당 1회 · 서버가 중복 확인) */
+  async function autoIdx(){if(!sbOk()||RP.busy||RP.off)return;RP.busy=1;try{var a=await sb.from("reports").select("id,file_url,storage_path");var n=await loadNotes(true);if(RP.off){RP.busy=0;return}var have={};n.forEach(function(x){have[x.report_id]=1});var miss=(a.data||[]).filter(function(r){return!have[r.id]&&(r.file_url||r.storage_path)&&!RP.tried[r.id]});
+      for(var i=0;i<miss.length&&i<4;i++){RP.tried[miss[i].id]=1;try{await edgeCall("dd-data",{action:"rptidx",id:miss[i].id})}catch(e){}}if(miss.length){await loadNotes(true);try{if(typeof ddRender==="function"&&document.getElementById("ddRoot")&&document.getElementById("ddRoot").offsetParent)ddRender()}catch(e){}}}catch(e){}RP.busy=0}
+  var started=0,kick=function(){if(started)return;try{if(typeof CLUB!=="undefined"&&CLUB&&CLUB.pos){started=1;setTimeout(autoIdx,8000);setInterval(autoIdx,30*60e3)}}catch(e){}};setInterval(kick,3000);
+  var low=function(s){return String(s||"").toLowerCase()};
+  var tkKey=function(s){return String(s||"").toUpperCase().replace(/\.(KS|KQ)$/,"")};
+  function forCo(r){var N=RP.notes||[],k=tkKey(r.s),nm=low(typeof ddNm==="function"?ddNm(r):r.n);return N.map(function(x){var t=(x.data.tk||[]).filter(function(q){return tkKey(q.s)===k||nm&&q.n&&(low(q.n).indexOf(nm)>=0||nm.indexOf(low(q.n))>=0)})[0];return t?{x:x,t:t}:null}).filter(Boolean)}
+  function forTheme(){var N=RP.notes||[],th=DD&&DD.th||{},words=[th.ko,th.en].concat(th.syn||[]).map(low).filter(function(w){return w&&w.length>=2}),syms={};(DD.rows||[]).forEach(function(r){syms[tkKey(r.s)]=1});
+    return N.map(function(x){var d=x.data,hay=low([x.title].concat(d.ind||[],d.kw||[]).join(" ")),sc=0;words.forEach(function(w){w.split(/[\s·]+/).forEach(function(p){if(p.length>=2&&hay.indexOf(p)>=0)sc+=2})});(d.tk||[]).forEach(function(q){if(syms[tkKey(q.s)])sc+=1});return sc>=2?{x:x,sc:sc}:null}).filter(Boolean).sort(function(a,b){return b.sc-a.sc})}
+  var meta=function(d){return[d.gen!=null&&d.gen!==""?d.gen+TT("기"," gen"):"",d.author||"",d.date||""].filter(Boolean).join(" · ")};
+  function card(x,t){var d=x.x?x.x.data:x.data,ttl=x.x?x.x.title:x.title,sum=(d.sum||[]).slice(0,t?2:3);
+    return'<div class="srp-c"><div class="srp-h"><b>'+E(ttl)+"</b><i>"+E(meta(d))+"</i>"+(d.url?'<a href="'+E(d.url)+'" target="_blank" rel="noopener">'+TT("원문","Open")+"</a>":"")+"</div>"+(d.thesis?'<p class="srp-th">'+E(d.thesis)+"</p>":"")+
+      (t?'<div class="srp-t"><span>'+TT("이 회사","This co.")+"</span>"+(t.v?"<em>"+E(t.v)+"</em>":"")+(t.tp?"<em>"+TT("목표 ","Target ")+E(t.tp)+"</em>":"")+(t.why?"<small>"+E(t.why)+(t.p&&t.p.length?" (p."+t.p.join(", ")+")":"")+"</small>":"")+"</div>":"")+
+      (sum.length?'<ul class="srp-ul">'+sum.map(function(s){return"<li>"+E(s)+"</li>"}).join("")+"</ul>":"")+"</div>"}
+  function strip(list,co){if(!list.length)return"";return'<div class="srp"><div class="dd-hd"><h2>'+TT("SAFE 리서치","SAFE research")+"</h2><small>"+TT("학회 보고서 ","club reports ")+list.length+TT("건 · 원문 쪽 번호 = (p.N)"," · (p.N) = page")+'</small></div><div class="srp-g">'+list.slice(0,3).map(function(x){return card(x,co?x.t:null)}).join("")+"</div></div>"}
+  var tries=0,go=function(){if(typeof ddBody!=="function"||typeof DD==="undefined"){if(++tries<120)setTimeout(go,500);return}
+    var b0=ddBody;ddBody=function(){var h=b0.apply(this,arguments);try{if(!RP.notes){if(!RP.pend){RP.pend=1;loadNotes().then(function(){RP.pend=0;if((RP.notes||[]).length)try{ddRender()}catch(e){}})}return h}
+        if(DD.tab==="co"){var R=ddView(),r=R.filter(function(x){return x.s===DD.sel})[0];if(r){var st=strip(forCo(r),1),k=h.indexOf('<div class="bzc-pt">');if(st&&k>0)h=h.slice(0,k)+st+h.slice(k)}}
+        else if(DD.tab==="ov"){var st2=strip(forTheme().map(function(z){return z.x}),0),k2=h.indexOf('<div class="dd-g3">');if(st2&&k2>=0)h=h.slice(0,k2)+st2+h.slice(k2)}}catch(e){console.warn("sxrpt",e)}return h};try{window.ddBody=ddBody}catch(e){}};
+  go();
+  /* 세이피 - 질문과 맞는 SAFE 보고서 요약 · 쪽을 화면 자료 앞에 붙여 근거로 쓰게 */
+  var STOP={"그리고":1,"그러면":1,"어떻게":1,"알려줘":1,"해줘":1,"뭐야":1,"있어":1,"대해":1,"관련":1,"what":1,"the":1,"and":1,"about":1};
+  async function research(q){var N=await loadNotes();if(!N.length)return"";var terms=(String(q).match(/[A-Za-z][A-Za-z0-9.&-]{1,}|[가-힣]{2,}|\d{6}/g)||[]).map(function(w){return w.replace(/(은|는|이|가|을|를|의|에|에서|으로|로|와|과|도|만)$/,"")}).filter(function(w){return w.length>=2&&!STOP[low(w)]});terms=terms.filter(function(w,i){return terms.indexOf(w)===i}).sort(function(a,b){return b.length-a.length}).slice(0,5);if(!terms.length)return"";
+    var sc=N.map(function(x){var d=x.data,hay=low([x.title,d.thesis].concat(d.ind||[],d.kw||[],(d.tk||[]).map(function(t){return t.n+" "+t.s})).join(" ")),s=0;terms.forEach(function(w){if(hay.indexOf(low(w))>=0)s++});return{x:x,s:s}}).filter(function(z){return z.s>0}).sort(function(a,b){return b.s-a.s}).slice(0,2);
+    var pages=[];try{var r=await sb.from("report_pages").select("report_id,page,text").or(terms.map(function(w){return"text.ilike.*"+w.replace(/[,()*]/g,"")+"*"}).join(",")).limit(40);var T2={};N.forEach(function(x){T2[x.report_id]=x.title});pages=(r.data||[]).map(function(p){var lt=low(p.text),h=0;terms.forEach(function(w){if(lt.indexOf(low(w))>=0)h++});return{p:p,h:h,t:T2[p.report_id]||""}}).sort(function(a,b){return b.h-a.h}).slice(0,3)}catch(e){}
+    if(!sc.length&&!pages.length)return"";var out=[];
+    sc.forEach(function(z){var d=z.x.data;out.push("■ "+z.x.title+" ("+meta(d)+")\n핵심: "+(d.thesis||"")+"\n"+(d.sum||[]).slice(0,5).map(function(s){return"- "+s}).join("\n")+((d.tk||[]).length?"\n종목: "+d.tk.slice(0,6).map(function(t){return t.n+"("+t.s+")"+(t.v?" "+t.v:"")+(t.tp?" 목표 "+t.tp:"")+(t.p&&t.p.length?" p."+t.p.join(","):"")}).join(" / "):""))});
+    pages.forEach(function(z){var lt=z.p.text,i=-1;terms.some(function(w){i=low(lt).indexOf(low(w));return i>=0});var a=Math.max(0,i-250);out.push("■ "+z.t+" p."+z.p.page+": …"+lt.slice(a,a+650)+"…")});
+    return("<safe_research 설명=\"SAFE 학회원이 직접 쓴 보고서 (홈페이지 보고서). 질문과 관련되면 근거로 쓰고, 쓸 때는 [SAFE · 보고서 제목 p.N] 처럼 출처를 단다. 관련 없으면 무시.\">\n"+out.join("\n\n")+"\n</safe_research>").slice(0,5200)}
+  var tries2=0,wrap=function(){if(typeof edgeCall!=="function"){if(++tries2<120)setTimeout(wrap,500);return}var e0=edgeCall;var nw=async function(fn,b){try{if(fn==="ai-chat"&&b&&b.action==="ask"&&Array.isArray(b.messages)&&b.messages.length){var last=b.messages[b.messages.length-1],q=typeof last.content==="string"?last.content:"";if(q){var add=await Promise.race([research(q),new Promise(function(r){setTimeout(function(){r("")},2500)})]);if(add)b=Object.assign({},b,{screen:add+"\n\n"+String(b.screen||"")})}}}catch(e){}return e0.apply(this,[fn,b].concat([].slice.call(arguments,2)))};try{edgeCall=nw}catch(e){}window.edgeCall=nw};wrap();
+  var st=document.createElement("style");st.textContent=
+    "#ddRoot .srp{margin:6px 0 4px}#ddRoot .srp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:6px}#ddRoot .srp-c{border:1px solid color-mix(in srgb,var(--border) 85%,transparent);border-left:3px solid var(--dd-am,#fb8b1e);border-radius:0 6px 6px 0;padding:8px 10px;min-width:0}"+
+    "#ddRoot .srp-h{display:flex;align-items:baseline;gap:8px;min-width:0}#ddRoot .srp-h b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ddRoot .srp-h i{font-style:normal;font-size:11px;color:var(--text-sub);white-space:nowrap}#ddRoot .srp-h a{margin-left:auto;flex:none;font-size:11px;color:var(--dd-am,#fb8b1e);text-decoration:none}#ddRoot .srp-h a:hover{text-decoration:underline}"+
+    "#ddRoot .srp-th{margin:5px 0 0;font-size:12.5px;font-weight:600;line-height:1.55}#ddRoot .srp-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:5px;font-size:11.5px}#ddRoot .srp-t span{color:var(--dd-am,#fb8b1e);font-weight:700}#ddRoot .srp-t em{font-style:normal;font-weight:700}#ddRoot .srp-t small{flex-basis:100%;font-size:11.5px;line-height:1.5;color:var(--text)}"+
+    "#ddRoot .srp-ul{margin:5px 0 0;padding-left:15px;font-size:11.5px;line-height:1.55}#ddRoot .srp-ul li{margin-bottom:2px}";
+  document.head.appendChild(st);
+})();
