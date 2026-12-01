@@ -4543,6 +4543,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     edgeCall("dd-data",{action:"coprof",symbol:s,ctx:ctxOf(r),force:!!force,lang:EN()?"en":"ko"}).then(function(d){BZ.busy[k]=0;if(d&&d.o){var x={o:d.o,at:Date.now(),m:d.m};BZ.c[k]=x;try{localStorage.setItem(LK0+k,JSON.stringify(x))}catch(e){}}else BZ.err=k;again(s)},function(){BZ.busy[k]=0;BZ.err=k;again(s)})};
   var again=function(s){try{if(DD.tab==="co"&&DD.sel===s)ddRender()}catch(e){}};
   var PEN={"높음":"High","중간":"Med","낮음":"Low","단기":"Near","중기":"Mid","장기":"Long","성장":"Growth","핵심":"Core","성숙":"Mature","초기":"Early","반복":"Recurring","일회성":"One-off","혼합":"Mixed","제품":"Product","서비스":"Service","플랫폼":"Platform","소프트웨어":"Software"};
+  var isF=function(){try{return typeof CLUB!=="undefined"&&!!CLUB&&CLUB.pos==="founder"}catch(e){return false}};
   var tr=function(v){return EN()&&PEN[v]||v};
   var PC={"높음":"hi","성장":"gr","핵심":"co","반복":"rc"};
   var pill=function(v){return v?'<em class="bzc-p '+(PC[v]||"")+'">'+E(tr(v))+"</em>":""};
@@ -4553,9 +4554,8 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   var shN=function(v){var n=parseFloat(String(v||"").replace(/[^0-9.]/g,""));return isFinite(n)&&n>0&&n<=100?n:null};
   var CH={};
   var WK={},QF={};
-  function wkGet(t,s){t=String(t||"").trim();if(!t)return null;if(t in WK)return WK[t];WK[t]=undefined;fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t.replace(/ /g,"_"))).then(function(r){return r.ok?r.json():null}).then(function(j){var im=j&&j.type!=="disambiguation"&&(j.thumbnail||j.originalimage);WK[t]=im?{src:im.source,u:j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page||""}:null;again(s)},function(){WK[t]=null});return undefined}
   function qfGet(s){if(s in QF)return QF[s];QF[s]=undefined;var us=!/\./.test(s),fq=function(){return edgeCall("dd-data",{action:"finq",symbol:s})};(us?edgeCall("dd-data",{action:"fin5",symbol:s}).then(function(d){return d&&d.quarters&&d.quarters.length>=6?d:fq()},fq):fq()).then(function(d){QF[s]=d&&d.quarters?d:{quarters:[]};again(s)},function(){QF[s]={quarters:[]};again(s)});return undefined}
-  var img=function(t,s,cls){var w=wkGet(t,s);if(!w)return"";return'<figure class="bzc-im '+(cls||"")+'"><img src="'+E(w.src)+'" alt="'+E(t)+'" loading="lazy" referrerpolicy="no-referrer" onload="try{window.__bzEq&&window.__bzEq()}catch(e){}"><figcaption>'+TT("사진: 위키백과","Image: Wikipedia")+"</figcaption></figure>"};
+  var img=function(){return""};/* (설립자) 인터넷 사진은 쓰지 않음 */
   function body(){
     var R=ddView();if(!R.length)return'<div class="dd-wait">'+TT("받은 기업이 없습니다","No data")+"</div>";
     var byCap=R.slice().sort(function(a,b){return(b.mcap||0)*(ddUsd(b)||0)-(a.mcap||0)*(ddUsd(a)||0)});
@@ -4571,7 +4571,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     var x=get(s),k0=ky(s),o=x&&x.o||{},bm=o.bm||{},n=0,H=function(t,sub){return ddH(++n,t,sub)};
     var wait=function(){return BZ.busy[k0]?'<div class="bzc-w"><i></i>'+TT("세이피가 정리하는 중… (처음 20~40초)","Safey is writing… (20-40s first time)")+"</div>":BZ.err===k0?'<div class="bzc-w">'+TT("받지 못했어요 · 위 새로 정리","Failed · press Refresh")+"</div>":'<div class="bzc-w">-</div>'};
     var pg=DD.bzp|0;if(pg<0||pg>2)pg=0;
-    var head='<div class="bzc-ttl"><b>'+E(ddNm(r))+"</b><i>"+E([ddTk(r),ddSeg(r)].filter(Boolean).join(" · "))+'</i><button type="button" class="bzc-re" data-bzre="'+E(s)+'">'+TT("사업 이해 새로 정리","Refresh business notes")+"</button></div>";
+    var head='<div class="bzc-ttl"><b>'+E(ddNm(r))+"</b><i>"+E([ddTk(r),ddSeg(r)].filter(Boolean).join(" · "))+"</i>"+(isF()?'<button type="button" class="bzc-re" data-bzre="'+E(s)+'" title="'+TT("저장된 정리를 지우고 다시 정리 (API 사용)","Regenerate (uses API)")+'">'+TT("사업 이해 새로 정리","Refresh business notes")+"</button>":"")+"</div>";
     var tabs='<div class="bzc-pt">'+[TT("개요 · 사업 모델","Overview · model"),TT("제품 · 경쟁","Products · competition"),TT("기회 · 위기","Opportunities · risks")].map(function(t,i){return'<button type="button" data-bzp="'+i+'" class="'+(i===pg?"on":"")+'"><u>'+(i+1)+"</u>"+t+"</button>"}).join("")+"</div>";
     var RV=list(bm.rev,"n"),hasSh=RV.filter(function(v){return shN(v.sh)!=null}).length>=2,L="",Rh="";
     if(pg===0){
@@ -4598,7 +4598,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
         H(TT("앞으로 볼 것","What to watch"),TT("다음 실적 · 일정 · 지표","next prints · dates · metrics"))+(x?'<ul class="bzc-ul">'+watch.map(function(m){return"<li>"+E(m)+"</li>"}).join("")+"</ul>":wait());
       Rh='<div class="bzc-op">'+H(TT("기회","Opportunities"),x?opp.length+TT("개",""):"")+"</div>"+(x?oi(opp,"op"):wait())+'<div class="bzc-rk">'+H(TT("위기","Risks"),x?risk.length+TT("개",""):"")+"</div>"+(x?oi(risk,"rk"):"");
     }
-    var src='<p class="bzc-src">'+(x?TT("사업 이해 = 세이피 정리 (공시 사업 설명 · 최근 뉴스 제목 · 화면 숫자)","Business notes = Safey summary (filings · headlines · on-screen numbers)")+(o.asof?" · "+E(o.asof):"")+" · "+new Date(x.at+9*36e5).toISOString().slice(0,16).replace("T"," ")+" KST · "+TT("사실과 다를 수 있어요","may contain errors")+" · ":"")+TT("숫자 = 공개 시세 · 재무 요약 · 컨센서스 · SEC","numbers = public quotes · financials · consensus · SEC")+"</p>";
+    var src='<p class="bzc-src">'+(x?TT("사업 이해 = 세이피 정리 (공시 사업 설명 · 최근 뉴스 제목 · 화면 숫자) · 한 번 정리하면 학회원 모두 같이 봐요 (30일마다 새로)","Business notes = Safey summary, shared with all members (refreshed every 30 days)")+(o.asof?" · "+E(o.asof):"")+" · "+new Date(x.at+9*36e5).toISOString().slice(0,16).replace("T"," ")+" KST · "+TT("사실과 다를 수 있어요","may contain errors")+" · ":"")+TT("숫자 = 공개 시세 · 재무 요약 · 컨센서스 · SEC","numbers = public quotes · financials · consensus · SEC")+"</p>";
     if(!x&&!BZ.busy[k0]&&BZ.err!==k0)setTimeout(function(){load(r)},0);
     CH={r:r,R:R,o:x?o:null,hasSh:hasSh,pg:pg};
     return chips+'<div class="bzc">'+head+kpH+tabs+'<div class="bzc-g p'+pg+'"><div class="bzc-c">'+L+'<i class="bzc-end"></i></div><div class="bzc-c">'+Rh+'<i class="bzc-end"></i></div></div>'+src+"</div>";
