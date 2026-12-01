@@ -18,7 +18,7 @@
   var meta=function(d){return[d.gen!=null&&d.gen!==""?d.gen+TT("기"," gen"):"",d.author||"",d.date||""].filter(Boolean).join(" · ")};
   function card(x,t){var d=x.x?x.x.data:x.data,ttl=x.x?x.x.title:x.title,sum=(d.sum||[]).slice(0,t?2:3);
     return'<div class="srp-c"><div class="srp-h"><b>'+E(ttl)+"</b><i>"+E(meta(d))+"</i>"+(d.url?'<a href="'+E(d.url)+'" target="_blank" rel="noopener">'+TT("원문","Open")+"</a>":"")+"</div>"+(d.thesis?'<p class="srp-th">'+E(d.thesis)+"</p>":"")+
-      (t?'<div class="srp-t"><span>'+TT("이 회사","This co.")+"</span>"+(t.v?"<em>"+E(t.v)+"</em>":"")+(t.tp?"<em>"+TT("목표 ","Target ")+E(t.tp)+"</em>":"")+(t.why?"<small>"+E(t.why)+(t.p&&t.p.length?" (p."+t.p.join(", ")+")":"")+"</small>":"")+"</div>":"")+
+      (t?'<div class="srp-t"><span>'+TT("이 회사","This co.")+"</span>"+(t.v?"<em>"+E(t.v)+"</em>":"")+(t.tp?"<em>"+TT("목표 ","Target ")+E(t.tp)+"</em>":"")+(t.why?"<small>"+E(t.why)+(t.p&&t.p.length&&!/p\.\s?\d/.test(t.why)?" (p."+t.p.join(", ")+")":"")+"</small>":"")+"</div>":"")+
       (sum.length?'<ul class="srp-ul">'+sum.map(function(s){return"<li>"+E(s)+"</li>"}).join("")+"</ul>":"")+"</div>"}
   function strip(list,co){if(!list.length)return"";return'<div class="srp"><div class="dd-hd"><h2>'+TT("SAFE 리서치","SAFE research")+"</h2><small>"+TT("학회 보고서 ","club reports ")+list.length+TT("건 · 원문 쪽 번호 = (p.N)"," · (p.N) = page")+'</small></div><div class="srp-g">'+list.slice(0,3).map(function(x){return card(x,co?x.t:null)}).join("")+"</div></div>"}
   var tries=0,go=function(){if(typeof ddBody!=="function"||typeof DD==="undefined"){if(++tries<120)setTimeout(go,500);return}
