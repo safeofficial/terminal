@@ -4830,7 +4830,7 @@ if(!window.__vxnNv){window.__vxnNv=1;
   var cut=function(t){return t.replace(/\s+(Common Stock|Ordinary Shares|American Depositary Shares.*|Class [A-C].*|Corporation|Incorporated|Inc\.?|Corp\.?|Co\.|Ltd\.?|plc|N\.V\.|S\.A\.|Holdings?|Technologies)(?=\s|$)/gi,"").replace(/\s{2,}/g," ").trim()};
   function names(){var p=document.getElementById("pane-flow");if(!vis(p))return;[].forEach.call(p.querySelectorAll("td"),function(td){if(td.children.length||td.__af)return;var t=td.textContent;if(t.length>18&&/[A-Za-z]{4,}/.test(t)&&/(Stock|Corporation|Inc|Corp|Technologies|Holdings|Shares|Class|Trust)/.test(t)){td.title=t;td.textContent=cut(t);td.__af=1}})}
   /* 03 · 02 '이 화면 읽는 법' 등 접힌 칸이 늘어나 생기는 빈 공간 */
-  function shut(){var p=pane();if(!p)return;[].forEach.call(p.querySelectorAll(".card"),function(c){if(c.__afS)return;var kids=[].filter.call(c.children,function(x){return!/^H[23]$/.test(x.tagName)});if(kids.length&&kids.every(function(x){return!vis(x)})){c.classList.add("af-shut");c.__afS=1}})}
+  function shut(){var p=pane();if(!p)return;[].forEach.call(p.querySelectorAll(".card"),function(c){var kids=[].filter.call(c.children,function(x){return!/^H[23]$/.test(x.tagName)});c.classList.toggle("af-shut",!!(kids.length&&kids.every(function(x){return!vis(x)})))})}
   /* 06 긴 페이지 목차 */
   function toc(){var p=pane();if(!p||p.__afT||p.scrollHeight<6000)return;var hs=[].filter.call(p.querySelectorAll(".card > h2"),vis).slice(0,16);if(hs.length<4)return;p.__afT=1;var bar=document.createElement("div");bar.className="af-toc";bar.innerHTML="<b>"+(document.documentElement.lang==="en"?"INDEX":"목차")+"</b>";hs.forEach(function(h,i){var t=(h.childNodes[0]&&h.childNodes[0].textContent||h.textContent).replace(/\s+/g," ").trim().slice(0,22);if(!t)return;var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){h.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(function(){window.scrollBy(0,-((parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mv-tabs-h"))||0)+46))},350)};bar.appendChild(b)});var first=p.querySelector(".card");if(first&&first.parentNode)first.parentNode.insertBefore(bar,first);else p.insertBefore(bar,p.firstChild)}
   /* 07 오래 걸리는 칸: 지난 결과 먼저 */
@@ -4889,6 +4889,22 @@ if(!window.__vxnNv){window.__vxnNv=1;
     B+"[id^=pane-] .card>h2 .bbn{color:#fb8b1e!important}",
     B+"[id^=pane-] .card>h2 .st-hint,"+B+"[id^=pane-] .card>h2 small,"+B+"[id^=pane-] .card>h2 .sub{color:#b9c8e8!important}",
     B+"[id^=pane-] .card>h2 .btn,"+B+"[id^=pane-] .card>h2 button{border-color:#5d77ad!important}",
+    B+"[id^=pane-] .card>h2 .tools{margin-left:auto!important}",
+    B+"[id^=pane-] .card>h2 .tools~.pf-tg{margin-left:6px!important}",
+    B+"[id^=pane-] .card.af-shut>h2,"+B+"[id^=pane-] .mc-fold.shut>h2{margin-bottom:0!important}",
+    /* 각 페이지 위쪽 큰 머리 (q-hero): 큰 주황 제목 · 노란 숫자 -> 흰 글자, 곡선은 남색 면 + 흰 선 */
+    B+".q-hero:not(#homeHero){box-shadow:none!important;border:1px solid #333!important;background:#000!important}",
+    B+".q-hero:not(#homeHero) .qh-t h1,"+B+".q-hero:not(#homeHero) .qh-t h2,"+B+".q-hero:not(#homeHero) .qh-t h3{font-size:20px!important;line-height:1.25!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}",
+    B+".q-hero .qh-num{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:none!important}",
+    B+".q-hero .qh-v svg path[fill]:not([fill=none]){fill:rgba(39,69,127,.85)!important}",
+    B+".q-hero .qh-v svg path[stroke]:not([stroke=none]),"+B+".q-hero .qh-v svg polyline{stroke:#f2f2f2!important}",
+    B+".q-hero .qh-v svg circle{fill:#fb8b1e!important}",
+    B+".q-hero .qh-act .lab{background:#fb8b1e!important;color:#000!important;border-color:#fb8b1e!important}",
+    /* 다른 모양의 칸 제목도 같은 남색 띠 */
+    B+".mtm-head{background:"+NAVY+"!important;padding:4px 10px!important;align-items:center!important;color:#b9c8e8!important}",
+    B+".mtm-head .ttl,"+B+".mtm-head .ttl b{color:#fff!important;font-size:16px!important}",
+    B+".mtm-head .ttl .bbn,"+B+".mtm-head .ttl b.bbn{color:#fb8b1e!important}",
+    B+".cir-h>h2,"+B+"#pane-flow .row>h2,"+B+".lrn-t>h3{background:"+NAVY+"!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:16px!important;line-height:1.3!important;padding:4px 10px!important;margin:0 0 8px!important;border:0!important}",
     /* 표 머리줄: 회색 바탕 · 밝은 글자 / 묶음 줄: 남색 띠 */
     B+"[id^=pane-] table thead th{background:#2d2d2d!important;color:#e6e6e6!important;border-bottom:1px solid #444!important}",
     B+"[id^=pane-] table tr.g td,"+B+"[id^=pane-] table tr.grp td,"+B+"[id^=pane-] table tr.sec td{background:"+NAVY+"!important;color:#fff!important}",
