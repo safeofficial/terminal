@@ -4755,3 +4755,19 @@ if(!window.__vxnNv){window.__vxnNv=1;
   document.addEventListener("click",function(e){if(!e.target.closest)return;var b=e.target.closest("#vxnWrap [data-nvadd],#vxnWrap [data-nvdel]");if(!b)return;var X=vxS();
     if(b.hasAttribute("data-nvadd")){X.navOn=1;vxnNvList().push({n:b.getAttribute("data-nvadd"),v:null,st:100,adj:0})}else{var L=vxnNvList();L.splice(+b.getAttribute("data-nvdel"),1);if(!L.length){X.nav=null;X.navOn=0}}
     vxnNvLive(true)})}
+;/* bbonly: 터미널 화면을 블룸버그 모드 하나로 통일 (기본 · 글래스 모드 없앰 · 로그인한 모든 학회원) */
+(function(){
+  if(window.__bbOnly)return;window.__bbOnly=1;
+  var H=document.documentElement;
+  var logged=function(){try{if(typeof CLUB!=="undefined"&&CLUB&&CLUB.ok)return true;return typeof window.__sbSess==="function"&&window.__sbSess()}catch(e){return false}};
+  try{window.glsOn=function(){return false};glsOn=window.glsOn}catch(e){}
+  try{LSX.setItem("safe_glass_v1","0")}catch(e){}
+  H.removeAttribute("data-glass");
+  try{window.sknGet=function(){return{g:"bb",fs:"auto"}};sknGet=window.sknGet}catch(e){}
+  try{window.sknOn=function(){return logged()};sknOn=window.sknOn}catch(e){}
+  var st=document.createElement("style");
+  st.textContent="#sknCard,#glsBtn,.card:has(> .gls-row),.card:has(.gls-row){display:none!important}";
+  document.head.appendChild(st);
+  var tick=function(){try{if(H.getAttribute("data-glass"))H.removeAttribute("data-glass");if(logged()){if(H.getAttribute("data-skin")!=="bb"&&typeof sknApply==="function")sknApply();try{localStorage.setItem("safe_bb_last","1")}catch(e){}}}catch(e){}};
+  tick();setInterval(tick,1500);
+})();
