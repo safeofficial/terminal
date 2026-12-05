@@ -286,7 +286,7 @@
     document.addEventListener("keydown",key);
     document.addEventListener("pointerdown",function(e){var mn=document.getElementById("tvcMenu");if(mn&&!mn.contains(e.target)&&!(mn.__b&&mn.__b.contains(e.target)))menuClose()},true);
     window.addEventListener("resize",fit);document.addEventListener("fullscreenchange",function(){card.classList.toggle("tvc-full",document.fullscreenElement===card);fsPaint();fit();fsBack()});
-    setInterval(clock,1000);clock();setInterval(poll,5000);tbUi();setTimeout(look,0)}
+    setInterval(clock,1000);clock();setInterval(poll,5000);setInterval(tkFlush,250);setInterval(function(){if(TK.hl&&TK.hl.readyState===1)try{TK.hl.send('{"method":"ping"}')}catch(e){}},30000);document.addEventListener("visibilitychange",tkSync);tbUi();setTimeout(look,0)}
 
   var LAYS=[["1",TT("차트 1개","1 chart")],["2v",TT("2개 · 좌우","2 · side by side")],["2h",TT("2개 · 위아래","2 · stacked")],["3",TT("3개","3 charts")],["4",TT("4개","4 charts")]];
   var lsv=function(p){return'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4" y="6" width="20" height="16" rx="1.5"/>'+p+"</svg>"};
@@ -311,7 +311,30 @@
     var a=ACT&&PN.indexOf(ACT)>=0?ACT:PN[0];ACT=a;fresh.forEach(function(P){use(P);open(P.cfg.sym)});use(a);PN.forEach(function(x){x.el.classList.toggle("act",x===cur)});save();symUi();tbUi();setTimeout(fit,0)}
   function symUi(){var b=root&&root.querySelector(".tvc-sym b");if(b)b.textContent=S.sym||"";var fb=root&&root.querySelector('[data-act="fav"]');if(fb){var on=isFav(S.sym);fb.innerHTML=on?STAR1:STAR0;fb.classList.toggle("on",on);fb.title=on?TT("즐겨찾기 빼기","Remove from favorites"):TT("즐겨찾기에 추가","Add to favorites")}var l=root&&root.querySelector('[data-act="lay"]');if(l)l.innerHTML=LIC[S.lay]||LIC["1"]}
   /* 실시간: 보이는 동안 분봉 20초 · 일/주봉 60초마다 마지막 봉 갱신 */
-  async function poll(){if(!root||!root.offsetParent||document.hidden)return;for(var i=0;i<PN.length;i++){var P=PN[i];if(P===cur)stash();if(!P.sym||!P.data||!P.data.length||P.busy)continue;var iv0=P.cfg.tf==="D"||P.cfg.tf==="W"?60e3:20e3;if(Date.now()-(P.last||0)<iv0)continue;
+  /* 실시간 체결(틱): 코인 = 코인베이스 체결 (없는 코인은 하이퍼리퀴드) · 선물 = 하이퍼리퀴드 체결 · 0.25초마다 봉에 반영 */
+  var CBX=["BTC","ETH","SOL","XRP","DOGE","ADA","AVAX","LINK","DOT","LTC","SUI","BCH","UNI","AAVE","NEAR","APT","ARB","OP","SHIB","PEPE","XLM","HBAR","ATOM","FIL","ETC","ICP"];
+  var TK={hl:null,cb:null,hs:{},cs:{},t0:{}};
+  function tkKey(P){if(!P||!P.sym)return null;if(P.perp)return{s:"hl",c:P.perp};if(isCx(P.sym)){var b=String(P.sym).replace(/-USD$/,"");return CBX.indexOf(b)>=0?{s:"cb",c:P.sym}:{s:"hl",c:b}}return null}
+  function tkPush(c,px,sz,ms){if(!(px>0)||!isFinite(ms))return;PN.forEach(function(P){var k=tkKey(P);if(k&&k.c===c){(P.tq=P.tq||[]).push({c:c,px:px,sz:sz||0,ms:ms});P.liveAt=Date.now()}})}
+  function tkSub(kind,c,on){var ws=TK[kind];if(!ws||ws.readyState!==1)return;if(on)TK.t0[kind+"|"+c]=Date.now()-1500;try{
+    if(kind==="hl")ws.send(JSON.stringify({method:on?"subscribe":"unsubscribe",subscription:{type:"trades",coin:c}}));
+    else ws.send(JSON.stringify({type:on?"subscribe":"unsubscribe",product_ids:[c],channels:["matches"]}))}catch(e){}}
+  function tkSock(kind){var ws;try{ws=new WebSocket(kind==="hl"?"wss://api.hyperliquid.xyz/ws":"wss://ws-feed.exchange.coinbase.com")}catch(e){return null}
+    ws.onopen=function(){Object.keys(kind==="hl"?TK.hs:TK.cs).forEach(function(c){tkSub(kind,c,1)})};
+    ws.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(kind==="hl"){if(m.channel!=="trades"||!Array.isArray(m.data))return;m.data.forEach(function(t){var c=t.coin;if(!(c in TK.hs)||+t.time<(TK.t0["hl|"+c]||0))return;tkPush(c,+t.px,+t.sz,+t.time)})}
+      else{if(m.type!=="match"||!(m.product_id in TK.cs))return;tkPush(m.product_id,+m.price,+m.size,Date.parse(m.time))}};
+    ws.onclose=function(){if(TK[kind]===ws)TK[kind]=null};ws.onerror=function(){try{ws.close()}catch(x){}};return ws}
+  function tkSync(){try{if(cur)stash()}catch(e){}var W={hl:{},cb:{}};if(root&&root.offsetParent&&!document.hidden)PN.forEach(function(P){var k=tkKey(P);if(k)W[k.s][k.c]=1});
+    [["hl","hs"],["cb","cs"]].forEach(function(z){var kind=z[0],H=TK[z[1]],w=W[kind];
+      Object.keys(H).forEach(function(c){if(!w[c]){tkSub(kind,c,0);delete H[c]}});
+      Object.keys(w).forEach(function(c){if(!(c in H)){H[c]=1;tkSub(kind,c,1)}});
+      var n=Object.keys(H).length;if(n&&(!TK[kind]||TK[kind].readyState>1))TK[kind]=tkSock(kind);else if(!n&&TK[kind]){try{TK[kind].close()}catch(x){}TK[kind]=null}})}
+  function tkFlush(){if(!PN.some(function(P){return P.tq&&P.tq.length}))return;try{if(cur)stash()}catch(e){}PN.forEach(function(P){var q=P.tq;if(!q||!q.length)return;P.tq=[];var k=tkKey(P);if(!k||!P.data||!P.data.length||P.busy)return;q=q.filter(function(x){return x.c===k.c});if(!q.length)return;
+    inP(P,function(){if(!data.length||!cs)return;var st={"1":60,"5":300,"15":900,"60":3600}[P.cfg.tf],off=OFF(P.sym),L=Object.assign({},data[data.length-1]),lt=tnum(L.time),out=[];
+      q.forEach(function(x){var px=x.px;if(st){var bt=Math.floor(x.ms/1e3/st)*st+off;if(bt<lt)return;if(bt>lt){out.push(L);L={time:bt,open:px,high:px,low:px,close:px,vol:x.sz};lt=bt;return}}
+        L.high=Math.max(L.high,px);L.low=Math.min(L.low,px);L.close=px;L.vol=(L.vol||0)+x.sz});out.push(L);try{merge(out)}catch(e){}})})}
+  async function poll(){tkSync();if(!root||!root.offsetParent||document.hidden)return;for(var i=0;i<PN.length;i++){var P=PN[i];if(P===cur)stash();if(!P.sym||!P.data||!P.data.length||P.busy)continue;if(P.liveAt&&Date.now()-P.liveAt<60e3&&P.cfg.tf!=="D"&&P.cfg.tf!=="W")continue;var iv0=P.cfg.tf==="D"||P.cfg.tf==="W"?60e3:20e3;if(Date.now()-(P.last||0)<iv0)continue;
       P.busy=1;P.last=Date.now();(function(P){var tf=P.cfg.tf,s0=P.sym;fetchBars(s0,{"1":"1m","5":"5m","15":"15m","60":"1h","D":"1d","W":"1d"}[tf]||"1h").then(function(B){P.busy=0;if(!B.length||P.sym!==s0||P.cfg.tf!==tf)return;var out=build(B,s0,tf);inP(P,function(){merge(out)})}).catch(function(){P.busy=0})})(P)}}
   function merge(out){if(!data.length||!out.length||!cs)return;var C=col(),ohlc=S.ct!=="l"&&S.ct!=="a",lastT=tnum(data[data.length-1].time),ch=0;
     out.forEach(function(b){var t=tnum(b.time);if(t<lastT)return;if(t===lastT){data[data.length-1]=b}else{data.push(b);times.push(t);lastT=t}var row=ohlc?barRow(b,data.length-1):{time:b.time,value:b.close};try{if(S.ct!=="ha")cs.update(row);if(S.vol)vs.update({time:b.time,value:b.vol,color:hexA(b.close>=b.open?toHex(C.up):toHex(C.dn),.35)})}catch(e){}ch=1});
