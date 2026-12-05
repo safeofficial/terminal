@@ -4843,3 +4843,62 @@ if(!window.__vxnNv){window.__vxnNv=1;
   var tick=function(){try{names()}catch(e){}try{shut()}catch(e){}try{toc()}catch(e){}try{keep()}catch(e){}try{hero()}catch(e){}try{dash()}catch(e){}};
   setInterval(tick,1500);window.addEventListener("resize",function(){setTimeout(hero,200)});setTimeout(tick,800);
 })();
+;/* bbref: 블룸버그 사진 기준 맞춤 (홈 첫 화면 · 칸 제목 남색 띠 · 표 머리줄 회색 · 고르는 칸 주황 · 마켓 맵 제목 중복) */
+(function(){
+  if(window.__bbRef)return;window.__bbRef=1;
+  var B="html[data-skin=bb]:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9) ";
+  var NAVY="linear-gradient(180deg,#27457f 0%,#1a3264 100%)";
+  var css=[
+    /* 홈: 웹사이트식 소개 -> 터미널 첫 화면 (빨간 제목 띠 + 남색 띠 칸 3개) */
+    B+"#homeHero{grid-template-columns:minmax(0,1fr) auto!important;padding:0!important;border:1px solid #333!important;border-left:1px solid #333!important;background:#000!important;row-gap:0!important;column-gap:0!important;gap:0!important;margin-bottom:10px!important}",
+    B+"#homeHero::before,"+B+"#homeHero::after{display:none!important}",
+    B+"#homeHero>.qh-v{display:none!important}",
+    B+"#homeHero>.qh-t{grid-column:1!important;grid-row:1!important;display:flex!important;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:6px 12px!important;background:rgb(94,13,13)!important;min-width:0}",
+    B+"#homeHero>.qh-t .hh19-brand{width:auto!important;gap:6px}",
+    B+"#homeHero>.qh-t .hh-logo{width:26px!important;height:26px!important;font-size:12px!important}",
+    B+"#homeHero>.qh-t .qh-tag{height:20px!important;padding:0 6px!important;font-size:11px!important;line-height:20px!important}",
+    B+"#homeHero>.qh-t h1{font-size:18px!important;line-height:1.2!important;margin:0!important;color:#fff!important;width:auto!important}",
+    B+"#homeHero>.qh-t .qh-sub{font-size:12px!important;color:#d8b4b4!important;width:auto!important;margin:0!important}",
+    B+"#homeHero>.qh-t .hh-tag{font-size:12px!important;margin:0!important;width:auto!important;color:#e6e6e6!important}",
+    B+"#homeHero>.qh-t .hh-tag b{color:#fb8b1e!important}",
+    B+"#homeHero>.qh-n{grid-column:2!important;grid-row:1!important;display:flex!important;align-items:center;gap:8px;padding:6px 12px!important;background:rgb(94,13,13)!important;width:auto!important;text-align:right;white-space:nowrap}",
+    B+"#homeHero>.qh-n .qh-l{font-size:12px!important;color:#d8b4b4!important}",
+    B+"#homeHero>.qh-n .qh-num{font-size:18px!important;line-height:1.2!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:none!important;font-family:'IBM Plex Mono',monospace!important}",
+    B+"#homeHero>.qh-n .qh-note{font-size:12px!important;color:#d8b4b4!important}",
+    B+"#homeHero>.qh-act{margin:0!important;padding:5px 12px!important;border:0!important;border-bottom:1px solid #333!important;background:#0c0c0c!important}",
+    B+"#homeHero>#hhFold{top:7px!important;right:auto!important;left:auto!important;position:static!important;grid-column:2!important;grid-row:2!important;align-self:center;margin:0 8px!important;height:24px!important;padding:0 10px!important;font-size:12px!important}",
+    B+"#homeHero>.qh-act{grid-column:1/2!important}",
+    B+"#homeHero>.hh-body{grid-column:1/-1!important;gap:0!important;margin:0!important;padding:0!important}",
+    B+"#homeHero .hh-c{padding:0!important;border:0!important;border-right:1px solid #333!important;border-radius:0!important;background:#000!important;box-shadow:none!important;min-height:0!important}",
+    B+"#homeHero .hh-c:last-child{border-right:0!important}",
+    B+"#homeHero .hh-c>.k{display:block!important;background:"+NAVY+"!important;color:#fff!important;font-size:12.5px!important;font-weight:700;letter-spacing:.04em;text-align:center;padding:3px 8px!important;margin:0!important;width:auto!important}",
+    B+"#homeHero .hh-c>.k i{color:#c9d6f2!important;font-style:normal}",
+    B+"#homeHero .hh-c>p,"+B+"#homeHero .hh-c>ol{padding:6px 10px!important;margin:0!important;font-size:13px!important;line-height:1.5!important}",
+    B+"#homeHero .hh-c>ol li{margin:0 0 3px!important}",
+    B+"#homeHero{box-shadow:none!important;background:#0c0c0c!important}",
+    B+"#homeHero>.qh-t{align-self:stretch!important}",
+    B+"#homeHero>.qh-n{flex-direction:row!important;align-self:stretch!important}",
+    B+"#homeHero>.qh-t>h1{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}",
+    B+"#homeHero>.hh-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;background:#000!important}",
+    B+"#homeHero .hh-mis{grid-column:1!important;grid-row:1!important;border-bottom:1px solid #333!important}",
+    B+"#homeHero .hh-pur{grid-column:1!important;grid-row:2!important}",
+    B+"#homeHero .hh-goals{grid-column:2!important;grid-row:1/3!important;border-right:0!important}",
+    B+"#homeHero .hh-c>ol{display:grid!important;grid-template-columns:1fr;gap:2px}",
+    /* 칸 제목: 남색 띠 · 흰 글자 · 번호 주황 */
+    B+"[id^=pane-] .card>h2{background:"+NAVY+"!important;color:#fff!important;font-size:16px!important;line-height:1.3!important;padding:4px 10px!important;margin:0 0 10px!important;border:0!important;border-bottom:0!important;align-items:center;min-height:28px}",
+    B+"[id^=pane-] .card>h2 .bbn{color:#fb8b1e!important}",
+    B+"[id^=pane-] .card>h2 .st-hint,"+B+"[id^=pane-] .card>h2 small,"+B+"[id^=pane-] .card>h2 .sub{color:#b9c8e8!important}",
+    B+"[id^=pane-] .card>h2 .btn,"+B+"[id^=pane-] .card>h2 button{border-color:#5d77ad!important}",
+    /* 표 머리줄: 회색 바탕 · 밝은 글자 / 묶음 줄: 남색 띠 */
+    B+"[id^=pane-] table thead th{background:#2d2d2d!important;color:#e6e6e6!important;border-bottom:1px solid #444!important}",
+    B+"[id^=pane-] table tr.g td,"+B+"[id^=pane-] table tr.grp td,"+B+"[id^=pane-] table tr.sec td{background:"+NAVY+"!important;color:#fff!important}",
+    /* 고르는 칸: 주황으로 채움 */
+    B+"[id^=pane-] select,"+B+".tvc-dlg select{background-color:#fb8b1e!important;color:#000!important;border:1px solid #fb8b1e!important;font-weight:600}",
+    B+"[id^=pane-] select option,"+B+".tvc-dlg select option{background:#000!important;color:#e6e6e6!important}",
+    /* 마켓 맵: 빨간 띠 아래 같은 제목 한 번 더 -> 제목 글자만 숨김 */
+    B+"#pane-market .mk-title{font-size:0!important}",
+    B+"#pane-market .mk-title>*{font-size:13px!important}",
+    B+"#pane-market .mk-title::before{display:none!important}"
+  ].join("");
+  var st=document.createElement("style");st.id="bbRefCss";st.textContent=css;document.head.appendChild(st);
+})();
