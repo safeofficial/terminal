@@ -4792,8 +4792,15 @@ if(!window.__vxnNv){window.__vxnNv=1;
     if(!s0.markLine){s0.markLine={_bbG:1,silent:true,symbol:"none",lineStyle:{type:[2,3],color:"#fb8b1e",width:1.4},label:{show:false},data:[{yAxis:first}]}}
     if(!s0.endLabel||s0.endLabel._bb){var dv=last-first,pc=dv/Math.abs(first)*100;s0.endLabel={_bbG:1,show:true,distance:0,align:"right",verticalAlign:"bottom",offset:[-8,-8],textBorderColor:"#000",textBorderWidth:3,color:"#fb8b1e",fontFamily:"'IBM Plex Mono', monospace",fontSize:11.5,fontWeight:600,lineHeight:15,backgroundColor:"transparent",padding:0,formatter:function(){return(dv>=0?"+":"")+fmt(dv)+"\n"+pc.toFixed(2)+"%"}};[].concat(o.grid||[]).forEach(function(g){if(g&&typeof g.right==="number"&&g.right<64)g.right=64})}
     return o}
-  if(typeof bbcStyle==="function"){var b0=bbcStyle;window.bbcStyle=function(o){var r=b0.apply(this,arguments);try{if(isBB()&&r&&typeof r==="object"&&(typeof bbcGet!=="function"||bbcGet().m==="area"))r=gip(r);if(isBB())r=dedupe(r)}catch(e){}return r};try{bbcStyle=window.bbcStyle}catch(e){}}
-  if(typeof dsPass==="function"){var d0=dsPass;window.dsPass=function(o){var r=d0.apply(this,arguments);try{if(isBB())r=dedupe(r)}catch(e){}return r};try{dsPass=window.dsPass}catch(e){}}
+  /* 3) 보라 · 청록 · 노랑 계열 -> 블룸버그 색 (흰 선 · 주황 · 파랑 · 남색 면) */
+  var MAP={"#a78bfa":"#f2f2f2","#8b5cf6":"#fb8b1e","#7c3aed":"#fb8b1e","#c084fc":"#e6e6e6","#2dd4bf":"#4a8af4","#14b8a6":"#4a8af4","#f5b942":"#e6e6e6","#ffd27a":"#fb8b1e","#fbbf24":"#fb8b1e","#facc15":"#fb8b1e","#eab308":"#fb8b1e","#fde047":"#fb8b1e"};
+  var rgbaMap=function(c){var m=/^rgba?\(\s*139\s*,\s*92\s*,\s*246\s*(?:,\s*([\d.]+))?\)$/i.exec(c);if(m){var a=m[1]==null?1:+m[1];return"rgba(39,69,127,"+Math.min(.9,a*2.4).toFixed(2)+")"}m=/^rgba?\(\s*167\s*,\s*139\s*,\s*250\s*(?:,\s*([\d.]+))?\)$/i.exec(c);if(m)return"rgba(242,242,242,"+(m[1]==null?1:+m[1])+")";return null};
+  function swap(c){if(typeof c!=="string")return c;var k=c.trim().toLowerCase();if(MAP[k])return MAP[k];var r=rgbaMap(k);return r||c}
+  function walk(x,d){if(!x||d>6||typeof x!=="object")return;if(Array.isArray(x)){for(var i=0;i<x.length;i++){if(typeof x[i]==="string"&&d>0)continue;walk(x[i],d+1)}return}Object.keys(x).forEach(function(k){var v=x[k];if(typeof v==="string"){if(/^(color|color0|borderColor|borderColor0|shadowColor)$/.test(k))x[k]=swap(v)}else if(typeof v==="object")walk(v,d+1)})}
+  function recolor(o){try{if(o&&Array.isArray(o.series))walk(o.series,0);if(o&&Array.isArray(o.color))o.color=o.color.map(swap)}catch(e){}return o}
+  window.__bbRecolor=recolor;
+  if(typeof bbcStyle==="function"){var b0=bbcStyle;window.bbcStyle=function(o){var r=b0.apply(this,arguments);try{if(isBB()&&r&&typeof r==="object"&&(typeof bbcGet!=="function"||bbcGet().m==="area"))r=gip(r);if(isBB())r=dedupe(recolor(r))}catch(e){}return r};try{bbcStyle=window.bbcStyle}catch(e){}}
+  if(typeof dsPass==="function"){var d0=dsPass;window.dsPass=function(o){var r=d0.apply(this,arguments);try{if(isBB())r=dedupe(recolor(r))}catch(e){}return r};try{dsPass=window.dsPass}catch(e){}}
 })();
 ;/* audfix: 12월 점검 제안 반영 (접힌 카드 · 잘린 설명 · 좁은 옆칸 · 긴 페이지 목차 · 로딩 · 떠 있는 버튼 · 홈 곡선 글자 · 자료실 · 빈 줄) */
 (function(){
@@ -4832,7 +4839,7 @@ if(!window.__vxnNv){window.__vxnNv=1;
   /* 03 · 02 '이 화면 읽는 법' 등 접힌 칸이 늘어나 생기는 빈 공간 */
   function shut(){var p=pane();if(!p)return;[].forEach.call(p.querySelectorAll(".card"),function(c){var kids=[].filter.call(c.children,function(x){return!/^H[23]$/.test(x.tagName)});c.classList.toggle("af-shut",!!(kids.length&&kids.every(function(x){return!vis(x)})))})}
   /* 06 긴 페이지 목차 */
-  function toc(){var p=pane();if(!p||p.__afT||p.scrollHeight<6000)return;var hs=[].filter.call(p.querySelectorAll(".card > h2"),vis).slice(0,16);if(hs.length<4)return;p.__afT=1;var bar=document.createElement("div");bar.className="af-toc";bar.innerHTML="<b>"+(document.documentElement.lang==="en"?"INDEX":"목차")+"</b>";hs.forEach(function(h,i){var t=(h.childNodes[0]&&h.childNodes[0].textContent||h.textContent).replace(/\s+/g," ").trim().slice(0,22);if(!t)return;var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){h.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(function(){window.scrollBy(0,-((parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mv-tabs-h"))||0)+46))},350)};bar.appendChild(b)});var first=p.querySelector(".card");if(first&&first.parentNode)first.parentNode.insertBefore(bar,first);else p.insertBefore(bar,p.firstChild)}
+  function toc(){var p=pane();if(!p||p.__afT||p.scrollHeight<6000)return;var hs=[].filter.call(p.querySelectorAll(".card > h2"),vis).slice(0,16);if(hs.length<4)return;p.__afT=1;var bar=document.createElement("div");bar.className="af-toc";bar.innerHTML="<b>"+(document.documentElement.lang==="en"?"INDEX":"목차")+"</b>";hs.forEach(function(h,i){var hc=h.cloneNode(true);[].forEach.call(hc.querySelectorAll(".bbn,.st-hint,.tools,button,select,input,small,.sub"),function(x){x.remove()});var t=hc.textContent.replace(/\s+/g," ").trim().slice(0,16);if(!t)return;var b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=function(){h.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(function(){window.scrollBy(0,-((parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mv-tabs-h"))||0)+46))},350)};bar.appendChild(b)});var first=p.querySelector(".card");if(first&&first.parentNode)first.parentNode.insertBefore(bar,first);else p.insertBefore(bar,p.firstChild)}
   /* 07 오래 걸리는 칸: 지난 결과 먼저 */
   var CK="safe_af_cache_v1",cache={};try{cache=JSON.parse(localStorage.getItem(CK)||"{}")||{}}catch(e){}
   function keep(){var p=pane();if(!p||!/pane-(qmodel|trading|dd)$/.test(p.id))return;[].forEach.call(p.querySelectorAll(".card[id]"),function(c){var t=c.innerText||"";var loading=/로딩 중|불러오는 중|Loading/.test(t);if(!loading&&!c.__afShow&&t.length>40&&c.innerHTML.length<60000){cache[c.id]={h:c.innerHTML,at:Date.now()};c.classList.remove("af-old")}else if(loading&&cache[c.id]&&!c.__afShow&&Date.now()-cache[c.id].at<864e5){c.__afShow=1;var m=Math.round((Date.now()-cache[c.id].at)/6e4);c.innerHTML=cache[c.id].h;c.classList.add("af-old");c.setAttribute("data-af",(document.documentElement.lang==="en"?"last result · ":"지난 결과 · ")+(m<1?"방금":m+"분 전"));var mo=new MutationObserver(function(){if(!/로딩 중|불러오는 중|Loading/.test(c.innerText)){}});setTimeout(function(){c.__afShow=0},15000)}});try{var ks=Object.keys(cache);if(ks.length>40){ks.sort(function(a,b){return cache[a].at-cache[b].at});delete cache[ks[0]]}localStorage.setItem(CK,JSON.stringify(cache))}catch(e){}}
@@ -4896,9 +4903,9 @@ if(!window.__vxnNv){window.__vxnNv=1;
     B+".q-hero:not(#homeHero){box-shadow:none!important;border:1px solid #333!important;background:#000!important}",
     B+".q-hero:not(#homeHero) .qh-t h1,"+B+".q-hero:not(#homeHero) .qh-t h2,"+B+".q-hero:not(#homeHero) .qh-t h3{font-size:20px!important;line-height:1.25!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}",
     B+".q-hero .qh-num{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:none!important}",
-    B+".q-hero .qh-v svg path[fill]:not([fill=none]){fill:rgba(39,69,127,.85)!important}",
-    B+".q-hero .qh-v svg path[stroke]:not([stroke=none]),"+B+".q-hero .qh-v svg polyline{stroke:#f2f2f2!important}",
-    B+".q-hero .qh-v svg circle{fill:#fb8b1e!important}",
+    B+".q-hero .qh-v .qh-area{fill:rgba(39,69,127,.9)!important;opacity:1!important}",
+    B+".q-hero .qh-v .qh-line{stroke:#f2f2f2!important;stroke-width:1.6px!important}",
+    B+".q-hero .qh-v .qh-s{fill:#fb8b1e!important;stroke:#000!important}",
     B+".q-hero .qh-act .lab{background:#fb8b1e!important;color:#000!important;border-color:#fb8b1e!important}",
     /* 다른 모양의 칸 제목도 같은 남색 띠 */
     B+".mtm-head{background:"+NAVY+"!important;padding:4px 10px!important;align-items:center!important;color:#b9c8e8!important}",
