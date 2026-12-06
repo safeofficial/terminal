@@ -4479,7 +4479,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
     TAB_GROUP_OF.tvc="invest";if(ALL_PANES.indexOf("tvc")<0)ALL_PANES.push("tvc");
     var mk=function(){if(document.getElementById("pane-tvc"))return;var b=document.getElementById("pane-book")||document.getElementById("pane-trading");if(!b)return;var p=document.createElement("div");p.id="pane-tvc";p.className="hidden";b.parentNode.insertBefore(p,b.nextSibling)};mk();
     var ld=function(src){return new Promise(function(res,rej){if(document.querySelector('script[data-sx="'+src+'"]'))return res();var s=document.createElement("script");s.src=src;s.setAttribute("data-sx",src);s.onload=function(){res()};s.onerror=rej;document.head.appendChild(s)})};
-    var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=32");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
+    var go=async function(){try{if(!window.LightweightCharts)await ld("https://cdn.jsdelivr.net/npm/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js");if(!window.SXTVC)await ld("sx-tvchart.js?v=33");SXTVC.init(document.getElementById("pane-tvc"))}catch(e){console.warn("tvc",e)}};
     var s0=showTab;showTab=function(n){mk();var r=s0.apply(this,arguments);if(n==="tvc")go();return r};try{window.showTab=showTab}catch(e){}
     try{if(typeof curTab!=="undefined"&&curTab&&typeof renderSubTabs==="function")renderSubTabs(curTab)}catch(e){}
   }catch(e){console.warn("tvcreg",e)}};
@@ -4857,52 +4857,18 @@ if(!window.__vxnNv){window.__vxnNv=1;
   var NAVY="linear-gradient(180deg,#27457f 0%,#1a3264 100%)";
   var css=[
     /* 홈: 웹사이트식 소개 -> 터미널 첫 화면 (빨간 제목 띠 + 남색 띠 칸 3개) */
-    B+"#homeHero{grid-template-columns:minmax(0,1fr) auto!important;padding:0!important;border:1px solid #333!important;border-left:1px solid #333!important;background:#000!important;row-gap:0!important;column-gap:0!important;gap:0!important;margin-bottom:10px!important}",
-    B+"#homeHero::before,"+B+"#homeHero::after{display:none!important}",
-    B+"#homeHero>.qh-v{display:none!important}",
-    B+"#homeHero>.qh-t{grid-column:1!important;grid-row:1!important;display:flex!important;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:6px 12px!important;background:rgb(94,13,13)!important;min-width:0}",
-    B+"#homeHero>.qh-t .hh19-brand{width:auto!important;gap:6px}",
-    B+"#homeHero>.qh-t .hh-logo{width:26px!important;height:26px!important;font-size:12px!important}",
-    B+"#homeHero>.qh-t .qh-tag{height:20px!important;padding:0 6px!important;font-size:11px!important;line-height:20px!important}",
-    B+"#homeHero>.qh-t h1{font-size:18px!important;line-height:1.2!important;margin:0!important;color:#fff!important;width:auto!important}",
-    B+"#homeHero>.qh-t .qh-sub{font-size:12px!important;color:#d8b4b4!important;width:auto!important;margin:0!important}",
-    B+"#homeHero>.qh-t .hh-tag{font-size:12px!important;margin:0!important;width:auto!important;color:#e6e6e6!important}",
-    B+"#homeHero>.qh-t .hh-tag b{color:#fb8b1e!important}",
-    B+"#homeHero>.qh-n{grid-column:2!important;grid-row:1!important;display:flex!important;align-items:center;gap:8px;padding:6px 12px!important;background:rgb(94,13,13)!important;width:auto!important;text-align:right;white-space:nowrap}",
-    B+"#homeHero>.qh-n .qh-l{font-size:12px!important;color:#d8b4b4!important}",
-    B+"#homeHero>.qh-n .qh-num{font-size:18px!important;line-height:1.2!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:none!important;font-family:'IBM Plex Mono',monospace!important}",
-    B+"#homeHero>.qh-n .qh-note{font-size:12px!important;color:#d8b4b4!important}",
-    B+"#homeHero>.qh-act{margin:0!important;padding:5px 12px!important;border:0!important;border-bottom:1px solid #333!important;background:#0c0c0c!important}",
-    B+"#homeHero>#hhFold{top:7px!important;right:auto!important;left:auto!important;position:static!important;grid-column:2!important;grid-row:2!important;align-self:center;margin:0 8px!important;height:24px!important;padding:0 10px!important;font-size:12px!important}",
-    B+"#homeHero>.qh-act{grid-column:1/2!important}",
-    B+"#homeHero>.hh-body{grid-column:1/-1!important;gap:0!important;margin:0!important;padding:0!important}",
-    B+"#homeHero .hh-c{padding:0!important;border:0!important;border-right:1px solid #333!important;border-radius:0!important;background:#000!important;box-shadow:none!important;min-height:0!important}",
-    B+"#homeHero .hh-c:last-child{border-right:0!important}",
-    B+"#homeHero .hh-c>p,"+B+"#homeHero .hh-c>ol{padding:6px 10px!important;margin:0!important;font-size:13px!important;line-height:1.5!important}",
-    B+"#homeHero .hh-c>ol li{margin:0 0 3px!important}",
-    B+"#homeHero{box-shadow:none!important;background:#0c0c0c!important}",
-    B+"#homeHero>.qh-t{align-self:stretch!important}",
-    B+"#homeHero>.qh-n{flex-direction:row!important;align-self:stretch!important}",
-    B+"#homeHero>.qh-t>h1{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}",
-    B+"#homeHero>.hh-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;background:#000!important}",
-    B+"#homeHero .hh-mis{grid-column:1!important;grid-row:1!important;border-bottom:1px solid #333!important}",
-    B+"#homeHero .hh-pur{grid-column:1!important;grid-row:2!important}",
-    B+"#homeHero .hh-goals{grid-column:2!important;grid-row:1/3!important;border-right:0!important}",
-    B+"#homeHero .hh-c>ol{display:grid!important;grid-template-columns:1fr;gap:2px}",
     /* 칸 제목: 남색 띠 · 흰 글자 · 번호 주황 */
     B+"[id^=pane-] .card>h2 .tools{margin-left:auto!important}",
     B+"[id^=pane-] .card>h2 .tools~.pf-tg{margin-left:6px!important}",
     B+"[id^=pane-] .card.af-shut>h2,"+B+"[id^=pane-] .mc-fold.shut>h2{margin-bottom:0!important}",
     /* 각 페이지 위쪽 큰 머리 (q-hero): 큰 주황 제목 · 노란 숫자 -> 흰 글자, 곡선은 남색 면 + 흰 선 */
-    B+".q-hero:not(#homeHero){box-shadow:none!important;border:1px solid #333!important;background:#000!important}",
-    B+".q-hero:not(#homeHero) .qh-t h1,"+B+".q-hero:not(#homeHero) .qh-t h2,"+B+".q-hero:not(#homeHero) .qh-t h3{font-size:20px!important;line-height:1.25!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}",
     B+".q-hero .qh-num{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:none!important}",
     B+".q-hero .qh-v .qh-line{stroke:#f2f2f2!important;stroke-width:1.6px!important}",
     B+".q-hero .qh-v .qh-s{fill:#fb8b1e!important;stroke:#000!important}",
     B+".q-hero .qh-act .lab{background:#fb8b1e!important;color:#000!important;border-color:#fb8b1e!important}",
     /* 다른 모양의 칸 제목도 같은 남색 띠 */
     /* 남은 노란 글자 -> 주황 (중립 표시는 회색) */
-    B+"#clipCard .clip-t,"+B+"#clipCard .clip-k,"+B+"#homeHero .hh-goals em,"+B+".spl-tag,"+B+".ai-sector,"+B+"#pane-lab td.nm,"+B+".mk-tag{color:#fb8b1e!important}",
+    B+"#clipCard .clip-t,"+B+"#clipCard .clip-k,"+B+".spl-tag,"+B+".ai-sector,"+B+"#pane-lab td.nm,"+B+".mk-tag{color:#fb8b1e!important}",
     B+"#pane-trading .rk,"+B+".mvb-r{background:#fb8b1e!important;color:#000!important}",
     B+"#pane-ai .note{color:#fb8b1e!important;background:#1a1006!important}",
     B+"#pane-ai .note b{color:#fb8b1e!important}",
