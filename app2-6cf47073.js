@@ -4878,8 +4878,6 @@ if(!window.__vxnNv){window.__vxnNv=1;
     B+"#homeHero>.hh-body{grid-column:1/-1!important;gap:0!important;margin:0!important;padding:0!important}",
     B+"#homeHero .hh-c{padding:0!important;border:0!important;border-right:1px solid #333!important;border-radius:0!important;background:#000!important;box-shadow:none!important;min-height:0!important}",
     B+"#homeHero .hh-c:last-child{border-right:0!important}",
-    B+"#homeHero .hh-c>.k{display:block!important;background:"+NAVY+"!important;color:#fff!important;font-size:12.5px!important;font-weight:700;letter-spacing:.04em;text-align:center;padding:3px 8px!important;margin:0!important;width:auto!important}",
-    B+"#homeHero .hh-c>.k i{color:#c9d6f2!important;font-style:normal}",
     B+"#homeHero .hh-c>p,"+B+"#homeHero .hh-c>ol{padding:6px 10px!important;margin:0!important;font-size:13px!important;line-height:1.5!important}",
     B+"#homeHero .hh-c>ol li{margin:0 0 3px!important}",
     B+"#homeHero{box-shadow:none!important;background:#0c0c0c!important}",
@@ -4892,10 +4890,6 @@ if(!window.__vxnNv){window.__vxnNv=1;
     B+"#homeHero .hh-goals{grid-column:2!important;grid-row:1/3!important;border-right:0!important}",
     B+"#homeHero .hh-c>ol{display:grid!important;grid-template-columns:1fr;gap:2px}",
     /* 칸 제목: 남색 띠 · 흰 글자 · 번호 주황 */
-    B+"[id^=pane-] .card>h2{background:"+NAVY+"!important;color:#fff!important;font-size:16px!important;line-height:1.3!important;padding:4px 10px!important;margin:0 0 10px!important;border:0!important;border-bottom:0!important;align-items:center;min-height:28px}",
-    B+"[id^=pane-] .card>h2 .bbn{color:#fb8b1e!important}",
-    B+"[id^=pane-] .card>h2 .st-hint,"+B+"[id^=pane-] .card>h2 small,"+B+"[id^=pane-] .card>h2 .sub{color:#b9c8e8!important}",
-    B+"[id^=pane-] .card>h2 .btn,"+B+"[id^=pane-] .card>h2 button{border-color:#5d77ad!important}",
     B+"[id^=pane-] .card>h2 .tools{margin-left:auto!important}",
     B+"[id^=pane-] .card>h2 .tools~.pf-tg{margin-left:6px!important}",
     B+"[id^=pane-] .card.af-shut>h2,"+B+"[id^=pane-] .mc-fold.shut>h2{margin-bottom:0!important}",
@@ -4903,15 +4897,10 @@ if(!window.__vxnNv){window.__vxnNv=1;
     B+".q-hero:not(#homeHero){box-shadow:none!important;border:1px solid #333!important;background:#000!important}",
     B+".q-hero:not(#homeHero) .qh-t h1,"+B+".q-hero:not(#homeHero) .qh-t h2,"+B+".q-hero:not(#homeHero) .qh-t h3{font-size:20px!important;line-height:1.25!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}",
     B+".q-hero .qh-num{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:none!important}",
-    B+".q-hero .qh-v .qh-area{fill:rgba(39,69,127,.9)!important;opacity:1!important}",
     B+".q-hero .qh-v .qh-line{stroke:#f2f2f2!important;stroke-width:1.6px!important}",
     B+".q-hero .qh-v .qh-s{fill:#fb8b1e!important;stroke:#000!important}",
     B+".q-hero .qh-act .lab{background:#fb8b1e!important;color:#000!important;border-color:#fb8b1e!important}",
     /* 다른 모양의 칸 제목도 같은 남색 띠 */
-    B+".mtm-head{background:"+NAVY+"!important;padding:4px 10px!important;align-items:center!important;color:#b9c8e8!important}",
-    B+".mtm-head .ttl,"+B+".mtm-head .ttl b{color:#fff!important;font-size:16px!important}",
-    B+".mtm-head .ttl .bbn,"+B+".mtm-head .ttl b.bbn{color:#fb8b1e!important}",
-    B+".cir-h>h2,"+B+"#pane-flow .row>h2,"+B+".lrn-t>h3{background:"+NAVY+"!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:16px!important;line-height:1.3!important;padding:4px 10px!important;margin:0 0 8px!important;border:0!important}",
     /* 남은 노란 글자 -> 주황 (중립 표시는 회색) */
     B+"#clipCard .clip-t,"+B+"#clipCard .clip-k,"+B+"#homeHero .hh-goals em,"+B+".spl-tag,"+B+".ai-sector,"+B+"#pane-lab td.nm,"+B+".mk-tag{color:#fb8b1e!important}",
     B+"#pane-trading .rk,"+B+".mvb-r{background:#fb8b1e!important;color:#000!important}",
@@ -4920,7 +4909,6 @@ if(!window.__vxnNv){window.__vxnNv=1;
     B+"#pane-fxa .mk-dir,"+B+"#pane-fxa .ar{color:#c8c8c8!important}",
     /* 표 머리줄: 회색 바탕 · 밝은 글자 / 묶음 줄: 남색 띠 */
     B+"[id^=pane-] table thead th{background:#2d2d2d!important;color:#e6e6e6!important;border-bottom:1px solid #444!important}",
-    B+"[id^=pane-] table tr.g td,"+B+"[id^=pane-] table tr.grp td,"+B+"[id^=pane-] table tr.sec td{background:"+NAVY+"!important;color:#fff!important}",
     /* 고르는 칸: 주황으로 채움 */
     B+"[id^=pane-] select,"+B+".tvc-dlg select{background-color:#fb8b1e!important;color:#000!important;border:1px solid #fb8b1e!important;font-weight:600}",
     B+"[id^=pane-] select option,"+B+".tvc-dlg select option{background:#000!important;color:#e6e6e6!important}",
