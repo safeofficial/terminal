@@ -4764,11 +4764,11 @@ if(!window.__vxnNv){window.__vxnNv=1;
   try{LSX.setItem("safe_glass_v1","0")}catch(e){}
   H.removeAttribute("data-glass");
   try{window.sknGet=function(){return{g:"bb",fs:"auto"}};sknGet=window.sknGet}catch(e){}
-  try{window.sknOn=function(){return logged()};sknOn=window.sknOn}catch(e){}
+  try{window.sknOn=function(){return true};sknOn=window.sknOn}catch(e){}
   var st=document.createElement("style");
   st.textContent="#sknCard,#glsBtn,.card:has(> .gls-row),.card:has(.gls-row){display:none!important}";
   document.head.appendChild(st);
-  var tick=function(){try{if(H.getAttribute("data-glass"))H.removeAttribute("data-glass");if(logged()){if(H.getAttribute("data-skin")!=="bb"&&typeof sknApply==="function")sknApply();try{localStorage.setItem("safe_bb_last","1")}catch(e){}}}catch(e){}};
+  var tick=function(){try{if(H.getAttribute("data-glass"))H.removeAttribute("data-glass");if(H.getAttribute("data-skin")!=="bb"&&typeof sknApply==="function")sknApply();if(logged()){try{localStorage.setItem("safe_bb_last","1")}catch(e){}}}catch(e){}};
   tick();setInterval(tick,1500);
 })();
 ;/* mkfix: 마켓 맵 · 나라 · 주요 기업 차트 (가림 · 겹침 · 이름 반복 · 소수 자리 · 개장 표시 · 설명 한 줄) */
