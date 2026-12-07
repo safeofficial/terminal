@@ -4841,3 +4841,53 @@ if(!window.__vxnNv){window.__vxnNv=1;
     return r};
   window.mkCtryRender=w;try{mkCtryRender=w}catch(e){}
 })();
+;/* hcfix: 탭 열 때 로딩 칸 자리 고정 - 늦게 뜨는 데이터(최대 25초)까지 자리 유지 · 로딩 중 높이를 기억하지 않기 · 엉뚱한 자리 빈칸 없애기 */
+(function(){
+  if(window.__hcFix)return;window.__hcFix=1;
+  if(typeof hcSave!=="function"||typeof hcEls!=="function"||typeof hcAll!=="function")return;
+  var LIM=25000,SK="hc-sk2";
+  var age=function(el){return Date.now()-(el&&el.__hcT0||0)};
+  /* 높이 기억: 열고 20초 안에는 줄이지 않고 합치기, 그 뒤엔 그대로 */
+  var S=function(el){try{if(!el||!el.offsetParent||el.querySelector(".hc-sk,."+SK))return;var all=hcAll(),K=hcAllK(el),old=all[K]||null,o={};
+    hcEls(el).forEach(function(c,i){if(c.offsetParent&&c.offsetHeight>40&&!c.classList.contains("hc-ghost"))o[hcKey(c,i)]=c.offsetHeight});
+    var g=[];[].forEach.call(el.querySelectorAll("[id]"),function(x){if(g.length>=120||!x.offsetParent||x.offsetHeight<40||x.classList.contains("hc-ghost")||/^(SCRIPT|STYLE|CANVAS|svg|SVG)$/.test(x.tagName))return;var p=x.parentElement;if(!p||!el.contains(p))return;var nx=x.nextElementSibling;while(nx&&(!nx.id||nx.classList.contains("hc-ghost")))nx=nx.nextElementSibling;g.push({id:x.id,h:x.offsetHeight,p:p===el?"":(p.id||"#none"),n:nx?nx.id:""})});
+    if(old&&age(el)<20000){Object.keys(old).forEach(function(k){if(k==="__g")return;if(!(k in o))o[k]=old[k];else if(old[k]>o[k])o[k]=old[k]});var ids={};g.forEach(function(q){ids[q.id]=q});(old.__g||[]).forEach(function(q){var c=ids[q.id];if(!c){if(g.length<120)g.push(q)}else if(q.h>c.h)c.h=q.h})}
+    o.__g=g;all[K]=o;var ks=Object.keys(all);if(ks.length>60)delete all[ks[0]];localStorage.setItem(HC_KEY,JSON.stringify(all))}catch(e){}};
+  window.hcSave=S;try{hcSave=S}catch(e){}
+  /* 자리 잡기는 별도 표시로 (9초 뒤 강제로 푸는 기존 장치를 피함) */
+  var a1=window.hcApply;if(typeof a1==="function"){var A2=function(el){var r=a1.apply(this,arguments);try{if(el){el.__hcT0=Date.now();[].forEach.call(el.querySelectorAll(".hc-sk"),function(c){c.classList.remove("hc-sk");c.classList.add(SK);c.__hcT=Date.now()})}}catch(e){}return r};A2.__nf=1;A2.__gh=1;window.hcApply=A2;try{hcApply=A2}catch(e){}}
+  /* 실제 높이에 닿으면 그 칸만 풀고, 25초가 지나면 모두 풀기 · 다 뜬 뒤 다시 기억 */
+  var W=function(el){if(!el)return;var t0=Date.now();el.__hcW=t0;(function chk(){if(el.__hcW!==t0)return;var left=0;[].forEach.call(el.querySelectorAll(".hc-sk,."+SK),function(c){var mh=c.style.minHeight;c.style.minHeight="";var nat=c.offsetHeight;if(nat>=(c.__hc||0)-4||Date.now()-t0>LIM){c.classList.remove("hc-sk");c.classList.remove(SK)}else{c.style.minHeight=mh;left++}});
+      if(left){setTimeout(chk,250);return}setTimeout(function(){S(el)},2500);setTimeout(function(){if(el.__hcW===t0)S(el)},14000);setTimeout(function(){if(el.__hcW===t0)S(el)},30000)})()};
+  window.hcWatch=W;try{hcWatch=W}catch(e){}
+  /* 남은 자리 안전장치 */
+  setInterval(function(){try{var n=Date.now();[].forEach.call(document.querySelectorAll("."+SK),function(c){if(n-(c.__hcT||n)>LIM+2000){c.style.minHeight="";c.classList.remove(SK)}})}catch(e){}},3000);
+  /* 늦게 생기는 칸 자리: 부모를 모르는 칸은 맨 아래에 붙이지 않음 */
+  var G=function(el){var fb=null;try{fb=typeof hcNear==="function"&&hcNear(el);if(fb)el.__hkUse=fb}catch(e){}
+    try{var D=hcAll()[hcAllK(el)];if(!D||!D.__g)return;var made=[];D.__g.forEach(function(o){var real=document.getElementById(o.id),par=o.p?document.getElementById(o.p):el;if(!par||!el.contains(par)&&par!==el)return;if(real&&real.offsetHeight>0)return;
+        if(real&&real.parentNode&&real.offsetHeight===0&&!real.closest(".hc-ghost")){var cs=getComputedStyle(real.parentNode);if(cs.display==="none")return}
+        var nx=!real&&o.n&&document.getElementById(o.n);if(!real&&!(nx&&nx.parentNode===par))return;
+        var g=document.createElement("div");g.className="hc-ghost";g.setAttribute("data-for",o.id);g.style.height=o.h+"px";if(real&&real.parentNode)real.parentNode.insertBefore(g,real);else par.insertBefore(g,nx);made.push(g)});if(!made.length)return;
+      var sweep=function(){made=made.filter(function(g){var real=document.getElementById(g.getAttribute("data-for"));if(real&&real.parentNode&&real.offsetHeight>0){g.remove();return false}return true});if(!made.length){mo.disconnect();clearInterval(iv)}};var mo=new MutationObserver(sweep);mo.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]});var iv=setInterval(sweep,120);setTimeout(function(){made.forEach(function(g){g.remove()});mo.disconnect();clearInterval(iv)},LIM)}catch(e){}finally{if(fb)el.__hkUse=null}};
+  G.__nf=1;window.hcGhosts=G;try{hcGhosts=G}catch(e){}
+})();
+/* 글로벌 모니터: 칸들이 데이터가 올 때마다 좌우로 옮겨 다니지 않게, 칸마다 지난번 높이를 처음부터 잡아 둠 */
+(function(){
+  if(window.__monHold)return;window.__monHold=1;
+  var KEY="safe_monh_v1",LIM=25000,mem={};try{mem=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){mem={}}
+  /* 처음 볼 때 기본 높이 */
+  var DEF={gmm:205,eco:176,macro:254,most:382};
+  var root=function(){return document.getElementById("monRoot")};
+  var kOf=function(b){var r=root();return b.getAttribute("data-b")+"|"+(r&&r.classList.contains("mon-one")?1:2)+"|"+Math.round(innerWidth/160)};
+  var t0=0,learnT=0;
+  var put=function(){var r=root();if(!r)return;[].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(b.__mh!=null)return;var k=kOf(b),h=mem[k]!=null?mem[k]:(DEF[b.getAttribute("data-b")]||0);b.__mh=h;b.__mhT=Date.now();if(h>40&&!b.__mb){b.style.minHeight=h+"px";b.__mhOn=1}
+      /* 데이터 전에는 숨는 칸(매크로 · 크립토)도 자리는 미리 보이게 */
+      if(h>40&&getComputedStyle(b).display==="none"){b.style.setProperty("display","block","important");b.__mhD=1}})};
+    var tick=function(){var r=root();if(!r||!r.offsetParent){t0=0;return}if(!t0){t0=Date.now();learnT=t0}put();var n=Date.now();
+    [].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(!b.__mhD)return;b.style.removeProperty("display");if(getComputedStyle(b).display!=="none"||n-b.__mhT>LIM)b.__mhD=0;else b.style.setProperty("display","block","important")});
+    [].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(!b.__mhOn)return;if(b.__mb){b.__mhOn=0;return}var mh=b.style.minHeight;b.style.minHeight="";var nat=b.offsetHeight;if(nat>=b.__mh-4||n-b.__mhT>LIM)b.__mhOn=0;else b.style.minHeight=mh});
+    /* 30초 동안 보고 있으면 지금 높이를 기억 */
+    if(learnT&&n-learnT>30000){learnT=0;[].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(b.__mb||b.__mhOn||b.__mhD||b.querySelector("table[style*=height]"))return;var h=b.offsetHeight;if(h>40)mem[kOf(b)]=h});try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}};
+  var mo=null,hook=function(){var p=document.getElementById("pane-monitor");if(!p){setTimeout(hook,500);return}mo=new MutationObserver(function(){try{var r=root();if(r&&r.offsetParent)put()}catch(e){}});mo.observe(p,{childList:true,subtree:true})};
+  hook();setInterval(function(){try{tick()}catch(e){}},200);
+})();
