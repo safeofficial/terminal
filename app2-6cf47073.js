@@ -4493,11 +4493,28 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   var ext=function(ch){try{var e=ch.getModel().getComponent("yAxis",0).axis.scale.getExtent();return isFinite(e[0])&&isFinite(e[1])&&e[1]>e[0]?[e[0],e[1]]:null}catch(x){return null}};
   var yz=function(ch){try{var Z=ch.getOption().dataZoom||[];for(var i=0;i<Z.length;i++){var z=Z[i],xa=z.xAxisIndex==null?[]:[].concat(z.xAxisIndex),ya=z.yAxisIndex==null?[]:[].concat(z.yAxisIndex);if(!xa.length&&ya.indexOf(0)>=0)return i}}catch(x){}return-1};
   var restore=function(ch){if(!CW.__lk||!CW.__yl)return;var i=yz(ch);if(i<0)return;CW.__rs=1;try{ch.dispatchAction({type:"dataZoom",dataZoomIndex:i,startValue:CW.__yl[0],endValue:CW.__yl[1]})}catch(x){}CW.__rs=0};
-  var lockSoon=function(){clearTimeout(CW.__frz);CW.__frz=setTimeout(function(){var ch=CW.ch;if(!ch)return;var e=ext(ch);if(!e)return;CW.__yl=e;CW.__lk=1;CW.yMan=1;ch.__tvYMan=true},520)};
+  /* 고정된 위아래 범위가 화면 안 캔들을 못 담으면 넓힘 (아래 날짜 칸 위로 여유) */
+  var fit=function(ch){try{ch=ch||CW.ch;if(!ch||!CW.__lk||!CW.__yl)return;var o=ch.getOption(),S=null,cd=false,SS=o.series||[];
+      for(var q=0;q<SS.length;q++){if(SS[q]&&SS[q].type==="candlestick"&&(SS[q].yAxisIndex||0)===0){S=SS[q];cd=true;break}}
+      if(!S)for(q=0;q<SS.length;q++){if(SS[q]&&SS[q].type==="line"&&(SS[q].yAxisIndex||0)===0&&Array.isArray(SS[q].data)&&SS[q].data.length){S=SS[q];break}}
+      if(!S||!Array.isArray(S.data)||!S.data.length)return;
+      var ax=ch.getModel().getComponent("xAxis",S.xAxisIndex||0).axis,xe=ax.scale.getExtent(),D=S.data,lo=Infinity,hi=-Infinity;
+      var val=function(d){return d&&typeof d==="object"&&!Array.isArray(d)&&"value" in d?d.value:d};
+      for(var k=0;k<D.length;k++){var v=val(D[k]),xv=k,a2=null,b2=null;
+        if(ax.type==="time"||ax.type==="value"){xv=Array.isArray(v)?+v[0]:NaN;if(Array.isArray(v))v=cd?v.slice(1):v[v.length-1]}
+        if(!(xv>=xe[0]-1e-9&&xv<=xe[1]+1e-9))continue;
+        if(cd&&Array.isArray(v)){a2=Math.min(+v[2],+v[0],+v[1]);b2=Math.max(+v[3],+v[0],+v[1])}else{var n=Array.isArray(v)?+v[v.length-1]:+v;a2=b2=n}
+        if(isFinite(a2)&&a2<lo)lo=a2;if(isFinite(b2)&&b2>hi)hi=b2}
+      if(!isFinite(lo)||!isFinite(hi))return;var L=CW.__yl,r=Math.max(hi-lo,Math.abs(hi)*.002,1e-9);
+      if(lo>=L[0]+(L[1]-L[0])*.07&&hi<=L[1])return;
+      CW.__yl=[Math.min(L[0],lo-r*.1),Math.max(L[1],hi+r*.04)];restore(ch)}catch(x){}};
+  window.__cwFit=fit;
+  setInterval(function(){try{if(typeof CW!=="undefined"&&CW.ch)fit(CW.ch)}catch(x){}},1500);
+  var lockSoon=function(){clearTimeout(CW.__frz);CW.__frz=setTimeout(function(){var ch=CW.ch;if(!ch)return;var e=ext(ch);if(!e)return;CW.__yl=e;CW.__lk=1;CW.yMan=1;ch.__tvYMan=true;fit(ch)},520)};
   var unlock=function(){clearTimeout(CW.__frz);CW.__lk=0;CW.__yl=null;CW.yMan=0;if(CW.ch)CW.ch.__tvYMan=false};
   var wrap=function(ch){if(!ch||ch.__cwW)return;ch.__cwW=1;var so=ch.setOption;
-    ch.setOption=function(op,nm){try{if(op&&op.series)[].concat(op.series).forEach(function(x){if(x&&typeof x==="object"&&x.clip==null)x.clip=true})}catch(x){}var r=so.apply(this,arguments);try{if(CW.__lk&&(nm===true||nm&&nm.notMerge)){ch.__tvYMan=true;restore(ch);setTimeout(function(){ch.__tvYMan=true;restore(ch)},70);setTimeout(function(){ch.__tvYMan=true;restore(ch)},420)}}catch(x){}return r};
-    ch.on("datazoom",function(){if(CW.__lk&&!CW.__rs)setTimeout(function(){var e=ext(ch);if(e)CW.__yl=e},0)});
+    ch.setOption=function(op,nm){try{if(op&&op.series)[].concat(op.series).forEach(function(x){if(x&&typeof x==="object"&&x.clip==null)x.clip=true})}catch(x){}var r=so.apply(this,arguments);try{if(CW.__lk&&(nm===true||nm&&nm.notMerge)){ch.__tvYMan=true;restore(ch);setTimeout(function(){ch.__tvYMan=true;restore(ch)},70);setTimeout(function(){ch.__tvYMan=true;restore(ch);fit(ch)},420)}}catch(x){}return r};
+    ch.on("datazoom",function(){if(CW.__lk&&!CW.__rs)setTimeout(function(){var e=ext(ch);if(e)CW.__yl=e;fit(ch)},0)});
     ch.getZr().on("dblclick",function(){unlock();lockSoon()})};
   var tries=0,go=function(){if(typeof cwDraw!=="function"||typeof CW==="undefined"){if(++tries<120)setTimeout(go,500);return}
     var d1=window.cwDraw||cwDraw;
