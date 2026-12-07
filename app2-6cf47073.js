@@ -4906,3 +4906,13 @@ if(!window.__vxnNv){window.__vxnNv=1;
 })();
 /* 멀티 차트: 열 때 기본 기간 1개월 */
 ;(function(){try{if(typeof MON!=="undefined"&&MON)MON.rng="1M"}catch(e){}})();
+/* 글로벌 모니터 표: 데이터가 들어올 때마다 칸 너비가 다시 계산돼 좌우로 출렁이던 것 -> 칸 너비 고정 */
+;(function(){try{if(document.getElementById("monTblFix"))return;var T="#monRoot table.mon-t:not(#monXf)",P="#monTbl thead tr:last-child th:nth-child(",W=function(sel,list){return list.map(function(w,i){return w?sel+(i+1)+"){width:"+w+"}":""}).join("")};
+  var css=T+"{table-layout:fixed;width:100%}"+T+" th,"+T+" td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+    +W(P,["26%","56px","","11%","9.5%","9.5%","","8%","8%","8%","10%"])
+    +W("#monMost thead th:nth-child(",["30%","15.5%","14%","27%"])
+    +W("#monEco thead th:nth-child(",["18%","38%","17%","6%"])
+    +W("#monMacro thead th:nth-child(",["45%","31%"])
+    /* 넓은 한 줄 화면에서는 두 번째 작은 차트 · 시간외 칸이 더 보임 */
+    +"@container (min-width:901px){"+W(P,["23%","56px","56px","10%","8.5%","8.5%","9%","6.5%","6.5%","6.5%","8%"])+"}";
+  var st=document.createElement("style");st.id="monTblFix";st.textContent=css;document.head.appendChild(st)}catch(e){}})();
