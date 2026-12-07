@@ -4771,3 +4771,56 @@ if(!window.__vxnNv){window.__vxnNv=1;
   var tick=function(){try{if(H.getAttribute("data-glass"))H.removeAttribute("data-glass");if(logged()){if(H.getAttribute("data-skin")!=="bb"&&typeof sknApply==="function")sknApply();try{localStorage.setItem("safe_bb_last","1")}catch(e){}}}catch(e){}};
   tick();setInterval(tick,1500);
 })();
+;/* mkfix: 마켓 맵 · 나라 · 주요 기업 차트 (가림 · 겹침 · 이름 반복 · 소수 자리 · 개장 표시 · 설명 한 줄) */
+(function(){
+  if(window.__mkFix)return;window.__mkFix=1;
+  if(typeof mkCtryRender!=="function"||typeof MK==="undefined")return;
+  var TT=function(a,b){return typeof T==="function"?T(a,b):a};
+  /* 나라별 본장 개장 시각 (한국 시간, 분) */
+  var OPEN={KR:540,JP:540,TW:540,HK:630,CN:630,SG:540,IN:765,AU:480};
+  var strip=function(n){return typeof n==="string"?n.replace(/\s*\((24시간|24h)\)\s*$/i,""):n};
+  function hint(d,fam){
+    if(fam==="24h")return TT("24시간 선물 · 24시간 전 대비 · 한국 시간","24h perps · vs 24h ago · KST");
+    var day=d.day?" ("+String(d.day).slice(5).replace("-","/")+")":"";
+    return(d.live?TT("미국 장중","US session live"):TT("지난 미국 장","Last US session")+day)+TT(" · 미국 상장 · 전일 종가 대비 · 한국 시간"," · US listings · vs prior close · KST");
+  }
+  function post(){
+    if(MK.ctryTab!=="stk"||MK.cmpOn)return;
+    var d=MK.ctry;if(!d||d.cc!==MK.cc||!Array.isArray(d.lines))return;
+    var box=document.getElementById("mkLineBox"),ch=box&&window.echarts&&echarts.getInstanceByDom(box);if(!ch)return;
+    var o=ch.getOption(),S=o&&o.series||[];if(!S.length)return;
+    var by={};d.lines.forEach(function(l){by[l.n]=l});
+    var l0=by[S[0].name],fam=l0&&l0.basis==="24h"?"24h":"close";
+    /* 설명 한 줄 */
+    var hd=document.getElementById("mkCtryHead"),h=hd&&hd.querySelector(".st-hint");
+    if(h){var t=hint(d,fam);if(h.textContent!==t)h.textContent=t;h.title=t}
+    /* 오른쪽 값 칸 끄기 -> 선 끝에 이름 + 등락 (소수 둘째 자리), 서로 안 겹치게 */
+    ch.__noTags=true;try{if(ch.__bbG)ch.__bbG.removeAll()}catch(e){}
+    var up=S.map(function(s,i){
+      var col=s.lineStyle&&typeof s.lineStyle.color==="string"&&s.lineStyle.color||typeof s.color==="string"&&s.color||null;
+      var p={labelLayout:{moveOverlap:"shiftY"}};
+      p.endLabel={distance:42,backgroundColor:"transparent",padding:0};if(col)p.endLabel.color=col;
+      if(i===0){
+        var md=[{yAxis:0}],oc=OPEN[d.cc];
+        if(fam==="24h"&&oc!=null&&Array.isArray(s.data)&&s.data.length>1){
+          var t0=+(s.data[0]&&s.data[0][0]),t1=+(s.data[s.data.length-1]&&s.data[s.data.length-1][0]);
+          /* 범위 안의 개장 시각 (한국 시간 기준) */
+          var k=new Date(t1+9*3600e3);k.setUTCHours(0,0,0,0);var ts=k.getTime()-9*3600e3+oc*6e4;if(ts>t1)ts-=864e5;
+          if(ts>=t0&&ts<=t1)md.push({xAxis:ts,lineStyle:{type:"dashed",color:"#8a8a8a",width:1,opacity:.8},label:{show:true,position:"insideEndTop",formatter:TT("개장","Open"),color:"#bdbdbd",fontSize:10.5}});
+        }
+        p.markLine={silent:true,symbol:"none",label:{show:false},lineStyle:{color:"#8a94ad",type:"solid",width:1,opacity:.6},data:md};
+      }
+      return p});
+    /* 오른쪽 눈금 글자 뒤로 이름이 오도록 칸 넓힘 */
+    var g=o.grid&&o.grid[0],gr=g&&typeof g.right==="number"?g.right:null,opt={__bbRaw:1,series:up};
+    if(gr!=null&&!(o.yAxis&&o.yAxis[0]&&o.yAxis[0].position==="left")){if(ch.__mkSet!==gr){opt.grid={right:gr+38};ch.__mkSet=gr+38}}
+    ch.__bbcFix=1;try{ch.setOption(opt)}finally{ch.__bbcFix=0}
+  }
+  var r0=mkCtryRender;
+  var w=function(){
+    try{var d=MK&&MK.ctry;if(d&&Array.isArray(d.lines))d.lines.forEach(function(l){if(l)l.n=strip(l.n)})}catch(e){}
+    var r=r0.apply(this,arguments);
+    try{post()}catch(e){}
+    return r};
+  window.mkCtryRender=w;try{mkCtryRender=w}catch(e){}
+})();
