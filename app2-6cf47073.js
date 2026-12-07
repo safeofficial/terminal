@@ -4796,10 +4796,10 @@ if(!window.__vxnNv){window.__vxnNv=1;
     if(h){var t=hint(d,fam);if(h.textContent!==t)h.textContent=t;h.title=t}
     /* 오른쪽 값 칸 끄기 -> 선 끝에 이름 + 등락 (소수 둘째 자리), 서로 안 겹치게 */
     ch.__noTags=true;try{if(ch.__bbG)ch.__bbG.removeAll()}catch(e){}
-    var up=S.map(function(s,i){
+    var narrow=(box.clientWidth||800)<460;var up=S.map(function(s,i){
       var col=s.lineStyle&&typeof s.lineStyle.color==="string"&&s.lineStyle.color||typeof s.color==="string"&&s.color||null;
       var p={labelLayout:{moveOverlap:"shiftY"}};
-      p.endLabel={distance:42,backgroundColor:"transparent",padding:0};if(col)p.endLabel.color=col;
+      p.endLabel={distance:42,backgroundColor:"transparent",padding:0};if(col)p.endLabel.color=col;if(narrow){var ln=by[s.name];p.endLabel.show=true;p.endLabel.fontSize=11;p.endLabel.fontWeight=600;p.endLabel.formatter=function(){return ln&&typeof mkChg==="function"?mkChg(ln.c):""}}
       if(i===0){
         var md=[{yAxis:0}],oc=OPEN[d.cc];
         if(fam==="24h"&&oc!=null&&Array.isArray(s.data)&&s.data.length>1){
@@ -4813,7 +4813,7 @@ if(!window.__vxnNv){window.__vxnNv=1;
       return p});
     /* 오른쪽 눈금 글자 뒤로 이름이 오도록 칸 넓힘 */
     var g=o.grid&&o.grid[0],gr=g&&typeof g.right==="number"?g.right:null,opt={__bbRaw:1,series:up};
-    if(gr!=null&&!(o.yAxis&&o.yAxis[0]&&o.yAxis[0].position==="left")){if(ch.__mkSet!==gr){opt.grid={right:gr+38};ch.__mkSet=gr+38}}
+    if(gr!=null&&!(o.yAxis&&o.yAxis[0]&&o.yAxis[0].position==="left")){if(ch.__mkSet!==gr){var nr=gr+38+(narrow?52:0);opt.grid={right:nr};ch.__mkSet=nr}}
     ch.__bbcFix=1;try{ch.setOption(opt)}finally{ch.__bbcFix=0}
   }
   var r0=mkCtryRender;
