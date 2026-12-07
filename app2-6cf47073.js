@@ -4494,7 +4494,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   var yz=function(ch){try{var Z=ch.getOption().dataZoom||[];for(var i=0;i<Z.length;i++){var z=Z[i],xa=z.xAxisIndex==null?[]:[].concat(z.xAxisIndex),ya=z.yAxisIndex==null?[]:[].concat(z.yAxisIndex);if(!xa.length&&ya.indexOf(0)>=0)return i}}catch(x){}return-1};
   var restore=function(ch){if(!CW.__lk||!CW.__yl)return;var i=yz(ch);if(i<0)return;CW.__rs=1;try{ch.dispatchAction({type:"dataZoom",dataZoomIndex:i,startValue:CW.__yl[0],endValue:CW.__yl[1]})}catch(x){}CW.__rs=0};
   /* 고정된 위아래 범위가 화면 안 캔들을 못 담으면 넓힘 (아래 날짜 칸 위로 여유) */
-  var fit=function(ch){try{ch=ch||CW.ch;if(!ch||!CW.__lk||!CW.__yl)return;var o=ch.getOption(),S=null,cd=false,SS=o.series||[];
+  var fit=function(ch){try{ch=ch||CW.ch;if(!ch||!CW.__lk||!CW.__yl||CW.__yu)return;var o=ch.getOption(),S=null,cd=false,SS=o.series||[];
       for(var q=0;q<SS.length;q++){if(SS[q]&&SS[q].type==="candlestick"&&(SS[q].yAxisIndex||0)===0){S=SS[q];cd=true;break}}
       if(!S)for(q=0;q<SS.length;q++){if(SS[q]&&SS[q].type==="line"&&(SS[q].yAxisIndex||0)===0&&Array.isArray(SS[q].data)&&SS[q].data.length){S=SS[q];break}}
       if(!S||!Array.isArray(S.data)||!S.data.length)return;
@@ -4511,10 +4511,10 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   window.__cwFit=fit;
   setInterval(function(){try{if(typeof CW!=="undefined"&&CW.ch)fit(CW.ch)}catch(x){}},1500);
   var lockSoon=function(){clearTimeout(CW.__frz);CW.__frz=setTimeout(function(){var ch=CW.ch;if(!ch)return;var e=ext(ch);if(!e)return;CW.__yl=e;CW.__lk=1;CW.yMan=1;ch.__tvYMan=true;fit(ch)},520)};
-  var unlock=function(){clearTimeout(CW.__frz);CW.__lk=0;CW.__yl=null;CW.yMan=0;if(CW.ch)CW.ch.__tvYMan=false};
+  var unlock=function(){clearTimeout(CW.__frz);CW.__lk=0;CW.__yu=0;CW.__yl=null;CW.yMan=0;if(CW.ch)CW.ch.__tvYMan=false};
   var wrap=function(ch){if(!ch||ch.__cwW)return;ch.__cwW=1;var so=ch.setOption;
     ch.setOption=function(op,nm){try{if(op&&op.series)[].concat(op.series).forEach(function(x){if(x&&typeof x==="object"&&x.clip==null)x.clip=true})}catch(x){}var r=so.apply(this,arguments);try{if(CW.__lk&&(nm===true||nm&&nm.notMerge)){ch.__tvYMan=true;restore(ch);setTimeout(function(){ch.__tvYMan=true;restore(ch)},70);setTimeout(function(){ch.__tvYMan=true;restore(ch);fit(ch)},420)}}catch(x){}return r};
-    ch.on("datazoom",function(){if(CW.__lk&&!CW.__rs)setTimeout(function(){var e=ext(ch);if(e)CW.__yl=e;fit(ch)},0)});
+    ch.on("datazoom",function(){if(CW.__lk&&!CW.__rs)setTimeout(function(){var e=ext(ch),L=CW.__yl;if(e&&L){var w=Math.abs(L[1]-L[0])||1;if(Math.abs(e[0]-L[0])>w*1e-4||Math.abs(e[1]-L[1])>w*1e-4)CW.__yu=1}if(e)CW.__yl=e;fit(ch)},0)});
     ch.getZr().on("dblclick",function(){unlock();lockSoon()})};
   var tries=0,go=function(){if(typeof cwDraw!=="function"||typeof CW==="undefined"){if(++tries<120)setTimeout(go,500);return}
     var d1=window.cwDraw||cwDraw;
