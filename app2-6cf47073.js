@@ -4496,7 +4496,7 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   var lockSoon=function(){clearTimeout(CW.__frz);CW.__frz=setTimeout(function(){var ch=CW.ch;if(!ch)return;var e=ext(ch);if(!e)return;CW.__yl=e;CW.__lk=1;CW.yMan=1;ch.__tvYMan=true},520)};
   var unlock=function(){clearTimeout(CW.__frz);CW.__lk=0;CW.__yl=null;CW.yMan=0;if(CW.ch)CW.ch.__tvYMan=false};
   var wrap=function(ch){if(!ch||ch.__cwW)return;ch.__cwW=1;var so=ch.setOption;
-    ch.setOption=function(op,nm){var r=so.apply(this,arguments);try{if(CW.__lk&&(nm===true||nm&&nm.notMerge)){ch.__tvYMan=true;restore(ch);setTimeout(function(){ch.__tvYMan=true;restore(ch)},70);setTimeout(function(){ch.__tvYMan=true;restore(ch)},420)}}catch(x){}return r};
+    ch.setOption=function(op,nm){try{if(op&&op.series)[].concat(op.series).forEach(function(x){if(x&&typeof x==="object"&&x.clip==null)x.clip=true})}catch(x){}var r=so.apply(this,arguments);try{if(CW.__lk&&(nm===true||nm&&nm.notMerge)){ch.__tvYMan=true;restore(ch);setTimeout(function(){ch.__tvYMan=true;restore(ch)},70);setTimeout(function(){ch.__tvYMan=true;restore(ch)},420)}}catch(x){}return r};
     ch.on("datazoom",function(){if(CW.__lk&&!CW.__rs)setTimeout(function(){var e=ext(ch);if(e)CW.__yl=e},0)});
     ch.getZr().on("dblclick",function(){unlock();lockSoon()})};
   var tries=0,go=function(){if(typeof cwDraw!=="function"||typeof CW==="undefined"){if(++tries<120)setTimeout(go,500);return}
@@ -4508,11 +4508,11 @@ try{var st0=document.createElement("style");st0.textContent=".vcs-in>.vcs-key,.v
   var btn=function(){var m=document.querySelector("#cwRoot .cw-main");if(!m||m.querySelector(".cw-rst"))return;if(getComputedStyle(m).position==="static")m.style.position="relative";
     var b=document.createElement("button");b.type="button";b.className="cw-rst";b.title=(typeof T==="function"?T("차트 보기 초기화 (Alt+R)","Reset chart view (Alt+R)"):"Reset");
     b.innerHTML='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 9A5.5 5.5 0 1 1 12.9 5.1"/><path d="M13.5 2.5v3h-3"/></svg>';
-    b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();reset()});m.appendChild(b)};
+    b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();reset()});m.appendChild(b);m.addEventListener("mousemove",function(e){var r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;b.classList.toggle("near",Math.abs(e.clientX-cx)<110&&Math.abs(e.clientY-cy)<60)});m.addEventListener("mouseleave",function(){b.classList.remove("near")})};
   var place=function(){try{var m=document.querySelector("#cwRoot .cw-main"),b=m&&m.querySelector(".cw-rst"),el=document.getElementById("cwChart");if(!b||!el||!CW.ch)return;var r=CW.ch.getModel().getComponent("grid",0).coordinateSystem.getRect();if(!r||!r.width)return;b.style.left=(el.offsetLeft+r.x+r.width/2)+"px";b.style.top=(el.offsetTop+r.y+r.height-60)+"px";b.style.bottom="auto"}catch(x){}};
   window.addEventListener("resize",function(){setTimeout(place,120)});
   document.addEventListener("keydown",function(e){if(e.altKey&&!e.ctrlKey&&(e.key||"").toLowerCase()==="r"){var r=document.getElementById("cwRoot");if(r&&!r.classList.contains("hidden")){e.preventDefault();reset()}}});
-  var st=document.createElement("style");st.textContent="#cwRoot .cw-rst{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:5;width:30px;height:30px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--border);background:var(--gl-solid,var(--card,#fff));color:var(--text);cursor:pointer;opacity:.6;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0}#cwRoot .cw-rst:hover{opacity:1;color:var(--primary)}#cwRoot .cw-rst svg{width:16px;height:16px}";
+  var st=document.createElement("style");st.textContent="#cwRoot .cw-rst{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:5;width:30px;height:30px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--border);background:var(--gl-solid,var(--card,#fff));color:var(--text);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .18s;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0}#cwRoot .cw-rst.near{opacity:.85;pointer-events:auto}#cwRoot .cw-rst:hover{opacity:1;color:var(--primary)}#cwRoot .cw-rst svg{width:16px;height:16px}";
   document.head.appendChild(st);go();
 })();
 ;/* kyfix: 모든 캔들 차트(echarts) - 이동 · 스크롤할 때 고가·저가에 맞춰 위아래가 다시 맞춰지지 않게 (처음 · 종목 바꿀 때 · 더블클릭 때만 맞춤) */
