@@ -4874,20 +4874,35 @@ if(!window.__vxnNv){window.__vxnNv=1;
 /* 글로벌 모니터: 칸들이 데이터가 올 때마다 좌우로 옮겨 다니지 않게, 칸마다 지난번 높이를 처음부터 잡아 둠 */
 (function(){
   if(window.__monHold)return;window.__monHold=1;
-  var KEY="safe_monh_v1",LIM=25000,mem={};try{mem=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){mem={}}
-  /* 처음 볼 때 기본 높이 */
-  var DEF={gmm:205,eco:176,macro:254,most:382};
+  var KEY="safe_monh_v1",LIM=40000,mem={};try{mem=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){mem={}}
+  /* 다 뜬 상태의 높이 (처음 볼 때도 이 자리로 시작) */
+  var fd=function(){try{return!!(CLUB&&CLUB.pos==="founder")}catch(e){return false}};
+  var DEF=function(k,two){var m={gmm:two||innerWidth>=1120?205:373,eco:176,macro:522,most:382};if(k==="macro"&&!fd())return 254;return m[k]||0};
   var root=function(){return document.getElementById("monRoot")};
-  var kOf=function(b){var r=root();return b.getAttribute("data-b")+"|"+(r&&r.classList.contains("mon-one")?1:2)+"|"+Math.round(innerWidth/160)};
+  var two=function(r){return!!(r&&r.offsetWidth>=1180)};
+  var kOf=function(b){var r=root();return b.getAttribute("data-b")+"|"+(two(r)?2:1)+"|"+Math.round(innerWidth/160)};
   var t0=0,learnT=0;
-  var put=function(){var r=root();if(!r)return;[].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(b.__mh!=null)return;var k=kOf(b),h=mem[k]!=null?mem[k]:(DEF[b.getAttribute("data-b")]||0);b.__mh=h;b.__mhT=Date.now();if(h>40&&!b.__mb){b.style.minHeight=h+"px";b.__mhOn=1}
+  var put=function(){var r=root();if(!r)return;var mv=0;[].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(b.__mh!=null)return;var k=kOf(b),h=mem[k]!=null?mem[k]:DEF(b.getAttribute("data-b"),two(r));b.__mh=h;b.__mhT=Date.now();if(h>40&&!b.__mb){b.style.minHeight=h+"px";b.__mhOn=1}
       /* 데이터 전에는 숨는 칸(매크로 · 크립토)도 자리는 미리 보이게 */
-      if(h>40&&getComputedStyle(b).display==="none"){b.style.setProperty("display","block","important");b.__mhD=1}})};
+      if(h>40&&getComputedStyle(b).display==="none"){b.style.setProperty("display","block","important");b.__mhD=1}
+      /* 숨은 대기칸에 있으면 바로 화면 칸으로 꺼내서, 칸 나누기가 처음부터 다 뜬 높이로 되게 */
+      var P=document.getElementById("monPool"),R=document.getElementById("monColR");if(h>40&&P&&R&&b.parentElement===P&&b.getAttribute("data-b")!=="imap"){R.appendChild(b);mv=1}});
+    if(mv&&typeof monFlowQ==="function")try{monFlowQ()}catch(e){}};
     var tick=function(){var r=root();if(!r||!r.offsetParent){t0=0;return}if(!t0){t0=Date.now();learnT=t0}put();var n=Date.now();
     [].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(!b.__mhD)return;b.style.removeProperty("display");if(getComputedStyle(b).display!=="none"||n-b.__mhT>LIM)b.__mhD=0;else b.style.setProperty("display","block","important")});
     [].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(!b.__mhOn)return;if(b.__mb){b.__mhOn=0;return}var mh=b.style.minHeight;b.style.minHeight="";var nat=b.offsetHeight;if(nat>=b.__mh-4||n-b.__mhT>LIM)b.__mhOn=0;else b.style.minHeight=mh});
-    /* 30초 동안 보고 있으면 지금 높이를 기억 */
-    if(learnT&&n-learnT>30000){learnT=0;[].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(b.__mb||b.__mhOn||b.__mhD||b.querySelector("table[style*=height]"))return;var h=b.offsetHeight;if(h>40)mem[kOf(b)]=h});try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}};
+    /* 42초 동안 보고 있으면 지금 높이를 기억 */
+    if(learnT&&n-learnT>42000){learnT=0;[].forEach.call(r.querySelectorAll(".mon-b[data-b]"),function(b){if(b.__mb||b.__mhOn||b.__mhD||b.querySelector("table[style*=height]"))return;var h=b.offsetHeight;if(h>40)mem[kOf(b)]=h});try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}};
   var mo=null,hook=function(){var p=document.getElementById("pane-monitor");if(!p){setTimeout(hook,500);return}mo=new MutationObserver(function(){try{var r=root();if(r&&r.offsetParent)put()}catch(e){}});mo.observe(p,{childList:true,subtree:true})};
   hook();setInterval(function(){try{tick()}catch(e){}},200);
+  /* 칸 다시 나눌 때 바로 좌우 높이를 맞춤 (원래는 1.3초 뒤에 맞춰서 그 사이 멀티 차트가 줄었다 늘며 아래 칸이 출렁임) */
+  var bot=function(col){var t2=col.getBoundingClientRect().top,b=t2;[].forEach.call(col.children,function(c){if(c.getClientRects().length){var q=c.getBoundingClientRect();if(q.height>0)b=Math.max(b,q.bottom)}});return b-t2};
+  var bal=function(){try{var r=root(),ch=document.getElementById("monChart"),L=document.getElementById("monColL"),R=document.getElementById("monColR");if(!r||!ch||!L||!R||!two(r)||!r.offsetParent)return;
+      if(Math.abs(L.getBoundingClientRect().top-R.getBoundingClientRect().top)>6)return;
+      var old=ch.style.height,base=ch.__mb?(ch.__mbBase||620):Math.round(ch.getBoundingClientRect().height);ch.style.height=base+"px";
+      var d=bot(L)-bot(R),S=d>0?R:L;if(Math.abs(d)>=6&&S.contains(ch)){ch.__mbBase=base;ch.__mb=1;ch.style.height=Math.max(260,Math.min(1500,base+Math.abs(d)))+"px"}else if(!ch.__mb)ch.style.height=old;
+      if(ch.style.height!==old&&typeof MON!=="undefined"&&MON.ch)try{MON.ch.resize()}catch(e){}}catch(e){}};
+  var f0=window.monFlow;if(typeof f0==="function"&&!f0.__mhK){var nf=function(){var out=f0.apply(this,arguments);bal();return out};nf.__mhK=1;window.monFlow=nf;try{monFlow=nf}catch(e){}}
 })();
+/* 멀티 차트: 열 때 기본 기간 1개월 */
+;(function(){try{if(typeof MON!=="undefined"&&MON)MON.rng="1M"}catch(e){}})();
