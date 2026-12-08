@@ -57,8 +57,9 @@ for (const x of rows) {
 // 2) 임원진 · 설립자가 세이피로 바로 연 이슈 (safey 라벨이 아직 없는 것)
 const fresh = await gh("/issues?state=open&per_page=30&sort=created&direction=desc");
 for (const i of fresh) {
-  if (i.pull_request || (i.labels || []).some((l) => /^safey/.test(l.name))) continue;
-  if (Date.now() - Date.parse(i.created_at) > 7 * 864e5) continue;
+  // 이미 판단한 이슈(safey · safey:*)는 건너뜀. 자동화 시작 전에 열린 옛 요청은 손대지 않음
+  if (i.pull_request || (i.labels || []).some((l) => l.name === "safey" || /^safey:/.test(l.name))) continue;
+  if (Date.parse(i.created_at) < Date.parse("2026-12-08T03:00:00Z") || Date.now() - Date.parse(i.created_at) > 7 * 864e5) continue;
   try {
     const t = await triage(i.title, i.body || "", {});
     if (t.kind === "question" || t.kind === "invalid") { await gh(`/issues/${i.number}/labels`, { method: "POST", body: JSON.stringify({ labels: ["safey", "safey:" + t.kind] }) }); continue; }
