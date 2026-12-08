@@ -33,8 +33,9 @@ function issueBody(t, src, body, ctx) {
 }
 
 // 1) 학회원 요청함
+// 증명서 요청은 임원진이 설정에서 직접 처리하므로 빼고 읽음
 let rows = [];
-try { rows = (await sb("dev_inbox?status=eq.new&order=created_at.asc&limit=10")) || []; } catch (e) { console.log(e.message); }
+try { rows = (await sb("dev_inbox?status=eq.new&title=not.like." + encodeURIComponent("[증명서 요청]*") + "&order=created_at.asc&limit=10")) || []; } catch (e) { console.log(e.message); }
 for (const x of rows) {
   try {
     const t = await triage(x.title || "", x.body || "", x.ctx);
