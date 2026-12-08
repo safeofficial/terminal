@@ -4958,3 +4958,48 @@ if(!window.__vxnNv){window.__vxnNv=1;
     var f0=sb.from.bind(sb),nf=function(t){var q=f0(t);if(t==="dev_inbox"&&q&&typeof q.insert==="function"){var i0=q.insert.bind(q);q.insert=function(row){try{var a=Array.isArray(row)?row:[row];a.forEach(function(r){if(r&&typeof r==="object")r.ctx=Object.assign({},r.ctx||{},extra())})}catch(e){}return i0.apply(null,arguments)}}return q};nf.__sfy=1;sb.from=nf};
   go();
 })();
+;/* sfycert: 세이피에게 '활동 증명서 줘' 라고 하면 설정 › 출결의 증명서 기능으로 PDF 를 만들어 대화창에서 내려받게.
+   본인 것만 (설립자 · 학회장 · 부학회장은 이름을 말하면 누구 것이든) · 그 기수 일정이 모두 끝난 뒤에만 · 결석 3회 이상이면 임원진 확인 요청 */
+(function(){
+  if(window.__sfyCert)return;window.__sfyCert=1;
+  var TT=function(a,b){try{return T(a,b)}catch(e){return a}};
+  var isCert=function(q){q=String(q||"");return(/증명서/.test(q)&&/(줘|주세요|발급|떼|만들|받|뽑|필요|보내|출력|pdf)/i.test(q))||/certificate of (activity|record)|activity certificate/i.test(q)};
+  var boss=function(){try{return CLUB&&/^(founder|president|vice_president)$/.test(String(CLUB.pos||""))}catch(e){return false}};
+  var kst=function(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)};
+  var md=function(d){return Number(d.slice(5,7))+"."+Number(d.slice(8,10))};
+  var say=function(i,j,txt,st){var m=aicMsgs[i],a=m&&m.actions&&m.actions[j];if(!a)return;a.st=st||"done";a.msg=txt;try{aicSave();aicRender()}catch(e){}};
+  var ask=async function(m,c,q){try{var r=await sb.from("dev_inbox").insert({title:("[증명서 요청] "+(m&&m.name||"")+" · 결석 "+c.absent+"회").slice(0,60),body:"세이피 대화에서 활동 증명서 요청 (결석 "+AT_RULE_ABS+"회 이상이라 임원진 확인 필요)\n출석 "+c.present+" · 지각 "+c.late+" · 결석 "+c.absent+"\n원문: "+q,ctx:{cert:true,uid:m&&m.id||null}}).select("id").single();if(r.error)throw r.error;try{edgeCall("safey-telegram",{action:"inbox_ping",id:r.data.id})}catch(e){}return true}catch(e){return false}};
+  window.sfyCertGo=async function(i,j){
+    var m0=aicMsgs[i],a=m0&&m0.actions&&m0.actions[j];if(!a||a.st==="busy")return;a.st="busy";try{aicRender()}catch(e){}
+    try{
+      if(typeof atLoad!=="function"||typeof atPdfGo!=="function"){say(i,j,TT("지금은 증명서 기능을 쓸 수 없어요","Certificates unavailable"),"err");return}
+      if(!AT.loaded||Date.now()-(AT.at||0)>6e4){AT.at=Date.now();await atLoad();for(var w=0;w<40&&AT.busy;w++)await new Promise(function(r){setTimeout(r,150)})}
+      if(AT.err||!AT.loaded){say(i,j,TT("출결 기록을 불러오지 못했어요 - 임원진에게 요청해 주세요","Could not load attendance - ask an officer"),"err");return}
+      /* 누구 것? 본인 / 설립자 · 학회장 · 부학회장은 말한 이름 */
+      var tg=null,q=String(a.q||"");
+      if(boss()){var hit=AT.mem.filter(function(x){return x.name&&q.indexOf(x.name)>=0}).sort(function(x,y){return String(y.name).length-String(x.name).length})[0];if(hit)tg=hit}
+      var sid=typeof me!=="undefined"&&me&&me.student_id!=null?String(me.student_id):"";if(!tg&&sid)tg=AT.mem.filter(function(x){return String(x.student_id)===sid})[0]||null;
+      if(!tg){try{var ss=await sb.auth.getSession(),uid=ss&&ss.data&&ss.data.session&&ss.data.session.user.id;if(uid)tg=AT.mem.filter(function(x){return x.id===uid})[0]||null}catch(e){}}
+      if(!tg){say(i,j,TT("명단에서 찾지 못했어요 - 임원진에게 요청해 주세요","Not on the roster - ask an officer"),"err");return}
+      if(!(AT.sign&&AT.sign.img)){say(i,j,TT("학회장 서명이 아직 없어 발급할 수 없어요","No president signature yet"),"err");return}
+      /* 그 기수 일정이 모두 끝났는지 (홈 일정) */
+      var g=tg.gen,ev=(AT.ev||[]).filter(function(e){return g==null||e.gen==null||e.gen===g}),last="";ev.forEach(function(e){var d=String(e.ends_on||e.starts_on||"").slice(0,10);if(d>last)last=d});
+      if(last&&last>=kst()){say(i,j,TT((g!=null?g+"기 ":"")+"일정이 아직 남아 있어요 · 마지막 일정("+md(last)+")이 끝난 뒤 발급돼요","Schedule not finished - available after "+md(last)),"wait");return}
+      var ids=AT.ses.filter(function(s){return g==null||s.gen==null||s.gen===g}).map(function(s){return s.id}),c=atStat(tg.id,ids);
+      var fact=c.absent>=AT_RULE_ABS;
+      if(fact&&!boss()){var ok=await ask(tg,c,q);say(i,j,ok?TT("결석이 "+c.absent+"회라 임원진 확인 뒤 발급돼요 · 요청을 보냈어요","Sent to officers for review (absences "+c.absent+")"):TT("요청을 보내지 못했어요 - 임원진에게 직접 말해 주세요","Could not send - ask an officer"),ok?"wait":"err");return}
+      /* 설정 › 출결 증명서 기능 그대로 사용 (발급 기록도 남음) */
+      var keep={cu:AT.cu,kind:AT.kind,ov:AT.ov,gen:AT.gen,ka:AT.kindAuto},msg=document.getElementById("atCtMsg"),before=msg?msg.textContent:"";
+      AT.cu=tg.id;AT.kind=fact?"fact":"act";AT.kindAuto=false;AT.ov={};AT.gen=g;
+      try{await atPdfGo()}finally{var after=msg?msg.textContent:"";AT.cu=keep.cu;AT.kind=keep.kind;AT.ov=keep.ov;AT.gen=keep.gen;AT.kindAuto=keep.ka;try{atCertDraw(null)}catch(e){}
+        var no=(after.match(/SAFE-\d{4}-\d+/)||[])[0];
+        if(no&&after!==before)say(i,j,TT((tg.name||"")+" "+(fact?"사실":"활동")+" 증명서를 내려받았어요 · "+no,"Downloaded · "+no),"done");
+        else say(i,j,TT("발급하지 못했어요 - 잠시 뒤 다시 눌러 주세요","Could not issue - try again"),"draft")}
+    }catch(e){say(i,j,TT("발급하지 못했어요 - 잠시 뒤 다시 눌러 주세요","Could not issue - try again"),"draft")}
+  };
+  var go=function(){if(typeof aicAsk!=="function"||typeof aicActHtml!=="function"){setTimeout(go,800);return}if(aicAsk.__cert)return;
+    var h0=aicActHtml;aicActHtml=function(a,i,j){if(a&&a.type==="cert"){var st=a.st||"draft",bt=st==="draft"||st==="err"?'<button type="button" class="go" onclick="sfyCertGo('+i+","+j+')">'+esc(TT("PDF 받기","Download PDF"))+"</button>":st==="busy"?'<span class="ok">'+esc(TT("만드는 중…","Making…"))+"</span>":"";return'<div class="aic-act"><div class="t">'+esc(TT("활동 증명서","Certificate"))+'</div><div class="w">'+esc(TT("설정 › 출결 · 증명서","Settings › Attendance"))+"</div>"+(a.msg?'<div class="w">'+esc(a.msg)+"</div>":"")+bt+"</div>"}return h0.apply(this,arguments)};window.aicActHtml=aicActHtml;
+    var a0=aicAsk,na=function(qIn,opt){try{var qa=document.getElementById("aicQ"),q=String(qIn!=null?qIn:qa?qa.value:"").trim();if(q&&isCert(q)&&!aicBusy){if(qa&&qIn==null){qa.value="";try{aicGrow(qa)}catch(e){}}
+          aicMsgs.push({role:"user",content:q.slice(0,4e3)});aicMsgs.push({role:"assistant",content:TT("설정의 출결 기록으로 증명서를 만들어 드릴게요. 아래 버튼을 누르면 PDF로 내려받아요.","I'll make it from the attendance record. Press the button to download the PDF."),actions:[{type:"cert",q:q,st:"draft"}]});aicSave();aicRender();return Promise.resolve(true)}}catch(e){}return a0.apply(this,arguments)};na.__cert=1;aicAsk=na;window.aicAsk=na};
+  go();
+})();
