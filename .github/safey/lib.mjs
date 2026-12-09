@@ -20,8 +20,10 @@ export async function tg(text) {
   } catch (e) { console.log("telegram", e.message); }
 }
 export async function sb(path, opt = {}) {
-  if (!E.SUPABASE_URL || !E.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const r = await fetch(E.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + path, {
+  // 주소는 공개값이라 기본으로 넣어 둠 - 비밀키(SUPABASE_SERVICE_ROLE_KEY) 하나만 넣으면 바로 작동
+  const url = E.SUPABASE_URL || "https://vxccyrwnrewsnbmgqiqd.supabase.co";
+  if (!E.SUPABASE_SERVICE_ROLE_KEY) return null;
+  const r = await fetch(url.replace(/\/$/, "") + "/rest/v1/" + path, {
     ...opt,
     headers: { apikey: E.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + E.SUPABASE_SERVICE_ROLE_KEY, "Content-Type": "application/json", Prefer: "return=representation", ...(opt.headers || {}) },
   });
