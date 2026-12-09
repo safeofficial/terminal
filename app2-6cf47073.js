@@ -4994,7 +4994,7 @@ if(!window.__vxnNv){window.__vxnNv=1;
       var keep={cu:AT.cu,kind:AT.kind,ov:AT.ov,gen:AT.gen,ka:AT.kindAuto,sign:AT.sign,lc:atDb.logCert},got=null,er=null,tmp=null;
       /* 설정 화면을 안 열었으면 그림판(캔버스)이 없어서 잠깐 숨겨서 만듦 */
       if(!document.getElementById("atCv")){tmp=document.createElement("canvas");tmp.id="atCv";tmp.width=1654;tmp.height=2339;tmp.style.cssText="position:fixed;left:-99999px;top:0";document.body.appendChild(tmp)}
-      atDb.logCert=function(o){var p=self?sb.rpc("cert_self",{p_kind:o.kind,p_gen:o.gen,p_summary:o.summary}).then(function(r){if(r.error)return r;var d=r.data||{};AT.sign={name:d.sign_name||"",img:d.sign_img};return{data:{id:d.id,issued_at:d.issued_at},error:null}}):keep.lc.apply(atDb,arguments);return Promise.resolve(p).then(function(r){if(r&&r.error)er=r.error;else if(r&&r.data)got=r.data;return r})};
+      atDb.logCert=function(o){var p=self?sb.rpc("cert_self",{p_kind:String(o.kind||"activity"),p_gen:o.gen==null||o.gen===""?null:Number(o.gen),p_summary:o.summary||{}}).then(function(r){if(r.error)return r;var d=r.data||{};AT.sign={name:d.sign_name||"",img:d.sign_img};return{data:{id:d.id,issued_at:d.issued_at},error:null}}):keep.lc.apply(atDb,arguments);return Promise.resolve(p).then(function(r){if(r&&r.error)er=r.error;else if(r&&r.data)got=r.data;return r})};
       if(self&&!(AT.sign&&AT.sign.img))AT.sign={name:"",img:"self"};
       AT.cu=tg.id;AT.kind=fact?"fact":"act";AT.kindAuto=false;AT.ov={};AT.gen=g;
       try{await atPdfGo()}finally{AT.cu=keep.cu;AT.kind=keep.kind;AT.ov=keep.ov;AT.gen=keep.gen;AT.kindAuto=keep.ka;atDb.logCert=keep.lc;if(self)AT.sign=keep.sign;if(tmp)tmp.remove();try{atCertDraw(null)}catch(e){}
@@ -5013,5 +5013,6 @@ if(!window.__vxnNv){window.__vxnNv=1;
           aicMsgs.push({role:"user",content:q.slice(0,4e3)});aicMsgs.push({role:"assistant",content:TT("설정의 출결 기록으로 증명서를 만들어 드릴게요. 아래 버튼을 누르면 PDF로 내려받아요.","I'll make it from the attendance record. Press the button to download the PDF."),actions:[{type:"cert",q:q,st:"draft"}]});aicSave();aicRender();return Promise.resolve(true)}}catch(e){}return a0.apply(this,arguments)};na.__cert=1;aicAsk=na;window.aicAsk=na};
   go();
 })();
-;/* 세이피 창의 전화 아이콘 숨김 - 나타났다 사라졌다 해서 거슬린다는 요청 */
-(function(){try{var st=document.createElement("style");st.textContent="#aicCallB{display:none!important}";(document.head||document.documentElement).appendChild(st)}catch(e){}})();
+;/* 세이피 음성 기능 지원 안 함 - 전화 · 소리 · 마이크 아이콘과 말로 이어서 대화 · 말 사이 쉼 · 답 길이 숨김 */
+(function(){try{var st=document.createElement("style");st.textContent="#aicCallB,#aicSpk,#aicMic,#aicLoopW,#aicPauseW,#aicLenSeg{display:none!important}";(document.head||document.documentElement).appendChild(st)}catch(e){}
+  var off=function(){try{if(typeof AIV==="undefined"||!AIV){setTimeout(off,1500);return}if(AIV.speak||AIV.loop){AIV.speak=false;AIV.loop=false;try{aivSave()}catch(e){}}}catch(e){}};setTimeout(off,1500)})();
