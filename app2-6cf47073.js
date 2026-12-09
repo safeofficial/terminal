@@ -4981,7 +4981,9 @@ if(!window.__vxnNv){window.__vxnNv=1;
       var sid=typeof me!=="undefined"&&me&&me.student_id!=null?String(me.student_id):"";if(!tg&&sid)tg=AT.mem.filter(function(x){return String(x.student_id)===sid})[0]||null;
       if(!tg){try{var ss=await sb.auth.getSession(),uid=ss&&ss.data&&ss.data.session&&ss.data.session.user.id;if(uid)tg=AT.mem.filter(function(x){return x.id===uid})[0]||null}catch(e){}}
       if(!tg){say(i,j,TT("명단에서 찾지 못했어요 - 임원진에게 요청해 주세요","Not on the roster - ask an officer"),"err");return}
-      if(!(AT.sign&&AT.sign.img)){say(i,j,TT("학회장 서명이 아직 없어 발급할 수 없어요","No president signature yet"),"err");return}
+      /* 학회원은 서명을 직접 못 읽음 (임원만) - 서버 함수 cert_self 가 조건 확인 뒤 서명을 내려 줌 */
+      var self=!(typeof isOfficer==="function"&&isOfficer());
+      if(!self&&!(AT.sign&&AT.sign.img)){say(i,j,TT("학회장 서명이 아직 없어 발급할 수 없어요","No president signature yet"),"err");return}
       /* 그 기수 일정이 모두 끝났는지 (홈 일정) */
       var g=tg.gen,ev=(AT.ev||[]).filter(function(e){return g==null||e.gen==null||e.gen===g}),last="";ev.forEach(function(e){var d=String(e.ends_on||e.starts_on||"").slice(0,10);if(d>last)last=d});
       if(last&&last>=kst()){say(i,j,TT((g!=null?g+"기 ":"")+"일정이 아직 남아 있어요 · 마지막 일정("+md(last)+")이 끝난 뒤 발급돼요","Schedule not finished - available after "+md(last)),"wait");return}
@@ -4989,11 +4991,19 @@ if(!window.__vxnNv){window.__vxnNv=1;
       var fact=c.absent>=AT_RULE_ABS;
       if(fact&&!boss()){var ok=await ask(tg,c,q);say(i,j,ok?TT("결석이 "+c.absent+"회라 임원진 확인 뒤 발급돼요 · 요청을 보냈어요","Sent to officers for review (absences "+c.absent+")"):TT("요청을 보내지 못했어요 - 임원진에게 직접 말해 주세요","Could not send - ask an officer"),ok?"wait":"err");return}
       /* 설정 › 출결 증명서 기능 그대로 사용 (발급 기록도 남음) */
-      var keep={cu:AT.cu,kind:AT.kind,ov:AT.ov,gen:AT.gen,ka:AT.kindAuto},msg=document.getElementById("atCtMsg"),before=msg?msg.textContent:"";
+      var keep={cu:AT.cu,kind:AT.kind,ov:AT.ov,gen:AT.gen,ka:AT.kindAuto,sign:AT.sign,lc:atDb.logCert},got=null,er=null,tmp=null;
+      /* 설정 화면을 안 열었으면 그림판(캔버스)이 없어서 잠깐 숨겨서 만듦 */
+      if(!document.getElementById("atCv")){tmp=document.createElement("canvas");tmp.id="atCv";tmp.width=1654;tmp.height=2339;tmp.style.cssText="position:fixed;left:-99999px;top:0";document.body.appendChild(tmp)}
+      atDb.logCert=function(o){var p=self?sb.rpc("cert_self",{p_kind:o.kind,p_gen:o.gen,p_summary:o.summary}).then(function(r){if(r.error)return r;var d=r.data||{};AT.sign={name:d.sign_name||"",img:d.sign_img};return{data:{id:d.id,issued_at:d.issued_at},error:null}}):keep.lc.apply(atDb,arguments);return Promise.resolve(p).then(function(r){if(r&&r.error)er=r.error;else if(r&&r.data)got=r.data;return r})};
+      if(self&&!(AT.sign&&AT.sign.img))AT.sign={name:"",img:"self"};
       AT.cu=tg.id;AT.kind=fact?"fact":"act";AT.kindAuto=false;AT.ov={};AT.gen=g;
-      try{await atPdfGo()}finally{var after=msg?msg.textContent:"";AT.cu=keep.cu;AT.kind=keep.kind;AT.ov=keep.ov;AT.gen=keep.gen;AT.kindAuto=keep.ka;try{atCertDraw(null)}catch(e){}
-        var no=(after.match(/SAFE-\d{4}-\d+/)||[])[0];
-        if(no&&after!==before)say(i,j,TT((tg.name||"")+" "+(fact?"사실":"활동")+" 증명서를 내려받았어요 · "+no,"Downloaded · "+no),"done");
+      try{await atPdfGo()}finally{AT.cu=keep.cu;AT.kind=keep.kind;AT.ov=keep.ov;AT.gen=keep.gen;AT.kindAuto=keep.ka;atDb.logCert=keep.lc;if(self)AT.sign=keep.sign;if(tmp)tmp.remove();try{atCertDraw(null)}catch(e){}
+        var no=got&&got.id!=null?"SAFE-"+String(got.issued_at||new Date().toISOString()).slice(0,4)+"-"+("000"+got.id).slice(-4):"";
+        var em=String(er&&(er.message||er)||"");
+        if(no)say(i,j,TT((tg.name||"")+" "+(fact?"사실":"활동")+" 증명서를 내려받았어요 · "+no,"Downloaded · "+no),"done");
+        else if(/schedule/.test(em))say(i,j,TT("기수 일정이 아직 남아 있어요 · 마지막 일정이 끝난 뒤 발급돼요","Schedule not finished yet"),"wait");
+        else if(/absent/.test(em))say(i,j,TT("결석이 "+AT_RULE_ABS+"회 이상이라 임원진 확인 뒤 발급돼요","Needs officer review"),"wait");
+        else if(/nosign/.test(em))say(i,j,TT("학회장 서명이 아직 없어 발급할 수 없어요","No president signature yet"),"err");
         else say(i,j,TT("발급하지 못했어요 - 잠시 뒤 다시 눌러 주세요","Could not issue - try again"),"draft")}
     }catch(e){say(i,j,TT("발급하지 못했어요 - 잠시 뒤 다시 눌러 주세요","Could not issue - try again"),"draft")}
   };
@@ -5003,3 +5013,5 @@ if(!window.__vxnNv){window.__vxnNv=1;
           aicMsgs.push({role:"user",content:q.slice(0,4e3)});aicMsgs.push({role:"assistant",content:TT("설정의 출결 기록으로 증명서를 만들어 드릴게요. 아래 버튼을 누르면 PDF로 내려받아요.","I'll make it from the attendance record. Press the button to download the PDF."),actions:[{type:"cert",q:q,st:"draft"}]});aicSave();aicRender();return Promise.resolve(true)}}catch(e){}return a0.apply(this,arguments)};na.__cert=1;aicAsk=na;window.aicAsk=na};
   go();
 })();
+;/* 세이피 창의 전화 아이콘 숨김 - 나타났다 사라졌다 해서 거슬린다는 요청 */
+(function(){try{var st=document.createElement("style");st.textContent="#aicCallB{display:none!important}";(document.head||document.documentElement).appendChild(st)}catch(e){}})();
