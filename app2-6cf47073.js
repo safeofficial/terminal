@@ -5016,3 +5016,34 @@ if(!window.__vxnNv){window.__vxnNv=1;
 ;/* 세이피 음성 기능 지원 안 함 - 전화 · 소리 · 마이크 아이콘과 말로 이어서 대화 · 말 사이 쉼 · 답 길이 숨김 */
 (function(){try{var st=document.createElement("style");st.textContent="#aicCallB,#aicSpk,#aicMic,#aicLoopW,#aicPauseW,#aicLenSeg{display:none!important}";(document.head||document.documentElement).appendChild(st)}catch(e){}
   var off=function(){try{if(typeof AIV==="undefined"||!AIV){setTimeout(off,1500);return}if(AIV.speak||AIV.loop){AIV.speak=false;AIV.loop=false;try{aivSave()}catch(e){}}}catch(e){}};setTimeout(off,1500)})();
+;/* stkspl: 스크리너 액면분할 보정 - 서버 스캔이 분할 전 가격을 섞으면 (고점 대비 -90% 같은 값) 가격 도구의 수정주가로 다시 계산 */
+(function(){
+  if(window.__stkSpl)return;window.__stkSpl=1;
+  var bad=function(x){if(!x||!(x.p>0))return false;if(x.dd!=null&&x.dd<=-80)return true;if(x.m3!=null&&x.m3<=-85||x.ytd!=null&&x.ytd<=-85||x.m6!=null&&x.m6<=-85)return true;var s=x.sp||[];for(var i=1;i<s.length;i++){var q=s[i]/s[i-1];if(q<.6||q>1.67)return true}return false};
+  var pct=function(a,b){return b>0?Math.round((a/b-1)*1e4)/100:null};
+  var sma=function(P,n){if(P.length<n)return null;var s=0;for(var i=P.length-n;i<P.length;i++)s+=P[i];return s/n};
+  var rsi=function(P,n){if(P.length<n+1)return null;var g=0,l=0,i;for(i=1;i<=n;i++){var d=P[i]-P[i-1];if(d>0)g+=d;else l-=d}g/=n;l/=n;for(i=n+1;i<P.length;i++){var e=P[i]-P[i-1];g=(g*(n-1)+(e>0?e:0))/n;l=(l*(n-1)+(e<0?-e:0))/n}return l===0?100:Math.round((100-100/(1+g/l))*10)/10};
+  var fix1=async function(mkt,x){
+    var st=new Date(Date.now()-400*864e5).toISOString().slice(0,10);
+    var q=await edge({source:quoteSource(mkt==="kr"?"KR":"US"),code:x.s,start:st});
+    var A=(q&&q.points||[]).filter(function(p){return p&&p.v>0});if(A.length<30)return false;
+    var V=A.map(function(p){return p.v}),n=V.length,last=V[n-1];
+    if(Math.abs(last/x.p-1)>.03)return false; /* 다른 종목 · 다른 날이면 건드리지 않음 */
+    var for2=function(p){for(var i=1;i<A.length;i++){var r=A[i].v/A[i-1].v;if(r<.6||r>1.67)return true}return false};if(for2())return false; /* 수정주가가 아니면 그대로 */
+    var Y=V.slice(-252),hi=Math.max.apply(null,Y),lo=Math.min.apply(null,Y),at=function(k){return n>k?V[n-1-k]:null};
+    var yy=String(A[n-1].d).slice(0,4),y0=null;for(var i=n-1;i>=0;i--){if(String(A[i].d).slice(0,4)<yy){y0=A[i].v;break}}
+    var s20=sma(V,20),s50=sma(V,50),s200=sma(V,200);
+    x.hi=Math.round(hi*100)/100;x.lo=Math.round(lo*100)/100;x.dd=pct(last,hi);x.up=pct(last,lo);
+    x.w1=pct(last,at(5));x.m1=pct(last,at(21));x.m3=pct(last,at(63));x.m6=pct(last,at(126));x.y1=pct(last,at(252));if(y0)x.ytd=pct(last,y0);
+    x.sp=V.slice(-21);if(s20!=null)x.a20=last>s20;if(s50!=null){x.a50=last>s50;x.g50=pct(last,s50)}if(s200!=null){x.a200=last>s200;x.g200=pct(last,s200)}
+    var r=rsi(V.slice(-120),14);if(r!=null)x.rsi=r;x.nh=last>=hi;x.nl=last<=lo;x.__adj=1;return true};
+  var run=async function(mkt,D){
+    if(!D||!D.rows||D.__spl)return;D.__spl=1;
+    var L=D.rows.filter(bad).slice(0,25),ch=0;
+    for(var i=0;i<L.length;i++){try{if(await fix1(mkt,L[i]))ch++}catch(e){}}
+    if(ch&&STK.data[mkt]===D&&mkt===STK.mkt&&typeof stkAllRender==="function")stkAllRender();
+  };
+  var go=function(){if(typeof stkAllRender!=="function"||typeof STK==="undefined"||typeof edge!=="function"||typeof quoteSource!=="function"){setTimeout(go,900);return}if(stkAllRender.__spl)return;
+    var r0=stkAllRender,w=function(){try{var m=STK.mkt,D=STK.data&&STK.data[m];if(D&&D.rows&&!D.__spl)run(m,D)}catch(e){}return r0.apply(this,arguments)};w.__spl=1;stkAllRender=w;window.stkAllRender=w};
+  go();
+})();
