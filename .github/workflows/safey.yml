@@ -108,7 +108,7 @@ jobs:
             고치라는 것만, 최소한으로. 큰 app 파일은 grep 으로 위치를 찾고, 가능하면 app2-*.js 맨 끝에 수정 블록을 덧붙여라.
             고친 뒤 바꾼 js 파일마다 node --check 를 돌려라. git commit 은 하지 마라.
             마지막에 .safey/done.md 에 한국어 불릿 3줄 이내로: 원인 / 고친 것 / 확인 방법.
-          claude_args: "--max-turns 40 --allowedTools Read,Glob,Grep,Edit,Write,Bash(node --check:*),Bash(git diff:*),Bash(git status:*)"
+          claude_args: '--max-turns 40 --allowedTools "Read,Glob,Grep,Edit,Write,Bash(node --check:*),Bash(git diff:*),Bash(git status:*)"'
       - name: 검사 · 배포
         if: steps.m.outputs.job == 'fix' || steps.m.outputs.job == 'approved'
         run: |
