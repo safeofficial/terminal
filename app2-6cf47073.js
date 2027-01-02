@@ -4964,7 +4964,7 @@ if(!window.__vxnNv){window.__vxnNv=1;
   if(window.__sfyCert)return;window.__sfyCert=1;
   var TT=function(a,b){try{return T(a,b)}catch(e){return a}};
   var isCert=function(q){q=String(q||"");return(/증명서/.test(q)&&/(줘|주세요|발급|떼|만들|받|뽑|필요|보내|출력|pdf)/i.test(q))||/certificate of (activity|record)|activity certificate/i.test(q)};
-  var boss=function(){try{return CLUB&&/^(founder|president|vice_president)$/.test(String(CLUB.pos||""))}catch(e){return false}};
+  var boss=function(){try{return typeof isOfficer==="function"&&isOfficer()}catch(e){return false}};
   var kst=function(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)};
   var md=function(d){return Number(d.slice(5,7))+"."+Number(d.slice(8,10))};
   var say=function(i,j,txt,st){var m=aicMsgs[i],a=m&&m.actions&&m.actions[j];if(!a)return;a.st=st||"done";a.msg=txt;try{aicSave();aicRender()}catch(e){}};
@@ -5045,5 +5045,107 @@ if(!window.__vxnNv){window.__vxnNv=1;
   };
   var go=function(){if(typeof stkAllRender!=="function"||typeof STK==="undefined"||typeof edge!=="function"||typeof quoteSource!=="function"){setTimeout(go,900);return}if(stkAllRender.__spl)return;
     var r0=stkAllRender,w=function(){try{var m=STK.mkt,D=STK.data&&STK.data[m];if(D&&D.rows&&!D.__spl)run(m,D)}catch(e){}return r0.apply(this,arguments)};w.__spl=1;stkAllRender=w;window.stkAllRender=w};
+  go();
+})();
+;/* gen4: 설정 › 기수 전환 - 다음 기수 준비 (임원 · 신입 · 서명 · 일정 · 인수인계 메모) 를 한 화면에서 확인하고 기수를 넘김 */
+(function(){
+  if(window.__gen4)return;window.__gen4=1;
+  var TT=function(a,b){try{return T(a,b)}catch(e){return a}};
+  var G={cur:null,next:null,mem:[],ev:[],sign:null,note:{},busy:false,err:"",msg:"",noteOk:true};
+  var off=function(){try{return typeof isOfficer==="function"&&isOfficer()}catch(e){return false}};
+  var kst=function(){return new Date(Date.now()+9*36e5).toISOString().slice(0,10)};
+  var load=async function(){
+    if(G.busy)return;G.busy=true;G.err="";draw();
+    try{
+      var s=await sb.from("app_settings").select("current_gen").eq("id",1).maybeSingle();G.cur=s.data&&s.data.current_gen||null;
+      if(G.next==null||G.next<=G.cur)G.next=G.cur!=null?G.cur+1:null;
+      var r=await Promise.all([sb.from("profiles").select("id,name,gen,role,officer_pos,status"),sb.from("club_events").select("id,gen,title,starts_on,ends_on"),sb.from("club_sign").select("name,updated_at").eq("id",1).maybeSingle(),sb.from("club_handover").select("gen,body,updated_at").order("gen")]);
+      G.mem=r[0].data||[];G.ev=r[1].data||[];G.sign=r[2].data||null;
+      G.noteOk=!r[3].error;G.note={};(r[3].data||[]).forEach(function(x){G.note[x.gen]=x});
+    }catch(e){G.err=String(e&&e.message||e)}finally{G.busy=false;draw()}
+  };
+  var steps=function(){
+    var n=G.next,act=G.mem.filter(function(m){return m.status==="active"});
+    var offs=act.filter(function(m){return m.role==="officer"}),pres=offs.filter(function(m){return m.officer_pos==="president"})[0],fd=offs.filter(function(m){return m.officer_pos==="founder"})[0],head=pres||fd;
+    var fresh=act.filter(function(m){return m.role==="member"&&m.gen===n});
+    var evN=G.ev.filter(function(e){return e.gen===n}).length,last="";G.ev.filter(function(e){return e.gen==null||e.gen===G.cur}).forEach(function(e){var d=String(e.ends_on||e.starts_on||"").slice(0,10);if(d>last)last=d});
+    var sd=G.sign&&G.sign.updated_at?String(G.sign.updated_at).slice(0,10):"";
+    var nt=G.note[n]||G.note[G.cur];
+    return[
+      {k:"off",ok:!!head,t:TT(n+"기 임원 · 직책 정하기",n+"th officers"),d:head?TT("학회장 "+(head.name||"")+(pres?"":" (설립자 겸임)")+" · 임원 "+offs.length+"명 · 바꾸려면 학회원 표에서 직책을 학회장으로","President "+(head.name||"")+(pres?"":" (founder)")+" · "+offs.length+" officers"):TT("학회장 직책이 비어 있음 · 학회원 표에서 등급을 임원으로, 직책을 고름","No president yet"),go:"who"},
+      {k:"new",ok:fresh.length>0,t:TT(n+"기 신입 등록",n+"th new members"),d:fresh.length?TT(fresh.length+"명 등록됨 · 전환 순간 자동으로 열림",fresh.length+" registered"):TT("아직 없음 · 학회원 표에서 기수를 "+n+" 로 바꿔 두면 됨","None yet"),go:"who"},
+      {k:"sign",ok:!!sd&&!!head&&G.sign&&G.sign.name===head.name,t:TT("학회장 서명 · 이름 바꾸기","President signature"),d:G.sign?TT("지금 "+(G.sign.name||"-")+(sd?" ("+sd+" 저장)":"")+(head&&G.sign.name!==head.name?" · 새 학회장 "+head.name+" 으로 바꿔야 함":""),"Now "+(G.sign.name||"-")):TT("서명 없음","No signature"),go:"att"},
+      {k:"ev",ok:evN>0,t:TT(n+"기 일정 올리기",n+"th schedule"),d:evN?TT(evN+"개 등록됨",evN+" events"):TT("아직 없음 · 홈 일정에서 기수를 "+n+" 로 골라 추가","None yet"),go:"home"},
+      {k:"note",ok:!!(G.note[n]&&String(G.note[n].body||"").trim()),t:TT("인수인계 메모","Handover notes"),d:nt&&nt.updated_at?TT(String(nt.updated_at).slice(0,10)+" 저장","Saved "+String(nt.updated_at).slice(0,10)):TT("아래 칸에 적어 두면 다음 임원진이 봄","Write below"),go:null},
+      {k:"end",ok:!last||last<kst(),t:TT(G.cur+"기 일정 마무리",G.cur+"th schedule done"),d:last?TT("마지막 일정 "+last+(last<kst()?" · 끝남 (증명서 발급 가능)":" · 아직 남음"),"Last "+last):TT("일정 없음","No events"),go:null}
+    ]};
+  var esc2=function(s){try{return esc(s)}catch(e){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}};
+  var draw=function(){
+    var b=document.getElementById("g4Body");if(!b)return;
+    if(G.busy&&G.cur==null){b.innerHTML='<div class="empty" style="padding:14px">'+esc2(TT("로딩 중…","Loading…"))+"</div>";return}
+    if(G.err){b.innerHTML='<div class="msg err">'+esc2(G.err)+"</div>";return}
+    var S=steps(),done=S.filter(function(x){return x.ok}).length,n=G.next,note=G.note[n]||{},prev=G.note[G.cur];
+    var h='<div class="g4-top"><div class="g4-gen"><b>'+esc2(G.cur+"기")+'</b><i>→</i><b class="nx">'+esc2(n+"기")+'</b></div><div class="g4-pg"><span style="width:'+Math.round(done/S.length*100)+'%"></span></div><span class="g4-cnt">'+esc2(TT("준비 "+done+" / "+S.length,"Ready "+done+" / "+S.length))+"</span></div>";
+    h+='<ol class="g4-st">'+S.map(function(x,i){return'<li class="'+(x.ok?"ok":"")+'"><i>'+(x.ok?"✓":i+1)+'</i><div><b>'+esc2(x.t)+"</b><span>"+esc2(x.d)+"</span></div>"+(x.go?'<button type="button" class="btn-sm" onclick="g4Go(\''+x.go+'\')">'+esc2(TT("열기","Open"))+"</button>":"")+"</li>"}).join("")+"</ol>";
+    h+='<div class="g4-note"><div class="g4-nh"><b>'+esc2(TT(n+"기에게 남기는 인수인계 메모",n+"th handover notes"))+'</b><span class="st-hint">'+esc2(TT("계정 · 일정 · 거래처 · 주의할 점 · 진행 중인 일","Accounts · schedule · contacts · cautions"))+"</span></div>";
+    if(!G.noteOk)h+='<div class="msg err">'+esc2(TT("메모 표가 아직 없습니다 - terminal-기수전환.sql 을 먼저 돌려 주세요","Run terminal-기수전환.sql first"))+"</div>";
+    h+='<textarea id="g4Note" rows="7" placeholder="'+esc2(TT("예) 인스타 계정은 임원 공용 메일로 로그인 · 1월 둘째 주 OT 장소 예약 필요 · 팀 대회 시작일은 3월 첫 주","e.g. accounts, bookings, dates"))+'"'+(G.noteOk?"":" disabled")+">"+esc2(note.body||"")+'</textarea><div class="row" style="margin-top:8px"><button type="button" class="btn-sm btn-solid" onclick="g4Save()"'+(G.noteOk?"":" disabled")+">"+esc2(TT("메모 저장","Save notes"))+'</button><span class="st-hint" id="g4Msg">'+esc2(G.msg)+"</span></div>";
+    if(prev&&prev.body&&G.note[n]!==prev)h+='<details class="g4-prev"><summary>'+esc2(TT(G.cur+"기가 받은 메모 보기","Notes "+G.cur+"th received"))+'</summary><pre>'+esc2(prev.body)+"</pre></details>";
+    h+="</div>";
+    h+='<div class="g4-go"><div><b>'+esc2(TT(n+"기로 전환",'Switch to '+n+"th"))+'</b><span>'+esc2(TT("누르면 "+n+"기 학회원이 바로 열리고, "+G.cur+"기 학회원은 수료자로 바뀌어 자료 · 기록 보기만 됩니다. 팀 대회 · 출결은 "+n+"기만.","Opens "+n+"th; "+G.cur+"th become alumni (read only)"))+'</span></div><button type="button" class="btn-sm g4-sw" onclick="g4Switch()">'+esc2(TT(n+"기로 전환",'Switch to '+n+"th"))+"</button></div>";
+    b.innerHTML=h;
+  };
+  window.g4Go=function(k){try{adTab(k)}catch(e){}};
+  window.g4Save=async function(){var t=document.getElementById("g4Note");if(!t)return;var r=await sb.from("club_handover").upsert({gen:G.next,body:String(t.value||"").slice(0,2e4),updated_at:new Date().toISOString()});G.msg=r.error?TT("저장하지 못했습니다 · ","Could not save · ")+(r.error.message||""):TT("저장했습니다","Saved");if(!r.error)G.note[G.next]={gen:G.next,body:t.value,updated_at:new Date().toISOString()};draw()};
+  window.g4Switch=async function(){
+    var S=steps(),miss=S.filter(function(x){return!x.ok&&x.k!=="end"}).map(function(x){return x.t});
+    var q=TT(G.next+"기로 전환할까요?\n"+(miss.length?"아직 안 된 것: "+miss.join(" · ")+"\n":"")+G.cur+"기 학회원은 수료자(보기만)로 바뀝니다.","Switch to "+G.next+"th?");
+    if(!confirm(q))return;
+    var r=await sb.from("app_settings").update({current_gen:G.next,updated_at:new Date().toISOString()}).eq("id",1);
+    if(r.error){G.msg=TT("전환하지 못했습니다 · ","Failed · ")+(r.error.message||"");draw();return}
+    try{var cg=$("curGen");if(cg)cg.value=G.next}catch(e){}
+    try{if(typeof me!=="undefined"&&me)me.current_gen=G.next}catch(e){}
+    toast(TT(G.next+"기로 전환했습니다","Switched to "+G.next+"th"),3200);G.next=null;G.msg="";load();
+  };
+  var css=function(){if(document.getElementById("g4Css"))return;var st=document.createElement("style");st.id="g4Css";st.textContent=
+    ".g4-top{display:flex;align-items:center;gap:14px;margin:2px 0 14px}.g4-gen{display:flex;align-items:baseline;gap:8px;font-size:22px;white-space:nowrap}.g4-gen i{font-style:normal;color:var(--muted,#8a93a7)}.g4-gen .nx{color:var(--accent,#c1121f)}"+
+    ".g4-pg{flex:1;min-width:60px;height:6px;border-radius:3px;background:var(--line,rgba(127,127,127,.2));overflow:hidden}.g4-pg span{display:block;height:100%;background:var(--ok,#2f9e5b)}.g4-cnt{font-size:13px;color:var(--muted,#8a93a7);white-space:nowrap}"+
+    ".g4-st{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}.g4-st li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line,rgba(127,127,127,.25));border-radius:8px;min-width:0}"+
+    ".g4-st li>i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:700;border:1px solid var(--line,rgba(127,127,127,.35));color:var(--muted,#8a93a7)}.g4-st li.ok>i{background:var(--ok,#2f9e5b);border-color:var(--ok,#2f9e5b);color:#fff}"+
+    ".g4-st li>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.g4-st b{font-size:14px}.g4-st span{font-size:12.5px;color:var(--muted,#8a93a7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"+
+    ".g4-note{margin-top:16px}.g4-nh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}.g4-nh b{font-size:15px}.g4-note textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.55;padding:10px;border-radius:8px}"+
+    ".g4-prev{margin-top:10px}.g4-prev pre{white-space:pre-wrap;font:inherit;font-size:13.5px;margin:6px 0 0;padding:10px;border-radius:8px;border:1px solid var(--line,rgba(127,127,127,.25))}"+
+    ".g4-go{margin-top:16px;display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:8px;border:1px solid var(--accent,#c1121f)}.g4-go>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.g4-go b{font-size:15px}.g4-go span{font-size:13px;color:var(--muted,#8a93a7)}"+
+    ".g4-sw{background:var(--accent,#c1121f)!important;border-color:var(--accent,#c1121f)!important;color:#fff!important;white-space:nowrap}";
+    document.head.appendChild(st)};
+  var mount=function(){
+    var seg=document.getElementById("adSeg"),pw=document.getElementById("adPane-who");if(!seg||!pw||typeof adTab!=="function"||typeof sb==="undefined"){setTimeout(mount,900);return}
+    css();
+    if(!document.getElementById("adSeg-gen")){var bt=document.createElement("button");bt.id="adSeg-gen";bt.type="button";bt.className="admin-only"+(off()?"":" hidden");bt.textContent=TT("기수 전환","Next term");bt.onclick=function(){adTab("gen")};seg.appendChild(bt)}
+    if(!document.getElementById("adPane-gen")){var pn=document.createElement("div");pn.id="adPane-gen";pn.className="hidden";pn.innerHTML='<div class="card"><h2>'+esc2(TT("기수 전환 · 인수인계","Next term · handover"))+'<span class="tools"><button type="button" class="btn-sm" onclick="g4Load()">'+esc2(TT("새로고침","Refresh"))+'</button></span></h2><div id="g4Body"></div></div>';pw.parentNode.insertBefore(pn,pw.nextSibling)}
+    if(adTab.__g4)return;var f0=adTab,w=function(k){var p=document.getElementById("adPane-gen"),b=document.getElementById("adSeg-gen");if(k!=="gen"){if(p)p.classList.add("hidden");if(b)b.classList.remove("on");return f0.apply(this,arguments)}if(!off())return f0.call(this,"mt");Array.prototype.forEach.call(document.querySelectorAll('[id^="adPane-"]'),function(x){x.classList.toggle("hidden",x.id!=="adPane-gen")});Array.prototype.forEach.call(document.querySelectorAll("#adSeg button"),function(x){x.classList.toggle("on",x.id==="adSeg-gen")});try{adView="gen";LSX.setItem(AD_KEY,"gen")}catch(e){}load()};w.__g4=1;adTab=w;window.adTab=w;
+  };
+  window.g4Load=function(){load()};
+  mount();
+})();
+;/* alum: 수료자 (활동 기수보다 앞 기수 학회원) = 보기만 · 임원이면 누구나 설정 권한 */
+(function(){
+  if(window.__alum)return;window.__alum=1;
+  var TT=function(a,b){try{return T(a,b)}catch(e){return a}};
+  var off=function(){try{return typeof isOfficer==="function"&&isOfficer()}catch(e){return false}};
+  /* 거래 기록 지우기 · 증명서 대리 발급 = 임원 전체 */
+  var perm=function(){if(typeof mtCanDel!=="function"){setTimeout(perm,900);return}if(mtCanDel.__all)return;var f=function(){return off()};f.__all=1;mtCanDel=f;window.mtCanDel=f};perm();
+  var NO=["trading","solo","atrd","heat"];
+  var go=function(){
+    if(typeof me==="undefined"||!me||typeof tabVisOk!=="function"){setTimeout(go,800);return}
+    if(!me.alumni||off())return;
+    document.documentElement.classList.add("is-alumni");
+    var st=document.createElement("style");st.textContent=".is-alumni #aicFab,.is-alumni #aicDock{display:none!important}";document.head.appendChild(st);
+    if(!tabVisOk.__al){var t0=tabVisOk,w=function(k){if(NO.indexOf(k)>=0)return false;return t0.apply(this,arguments)};w.__al=1;tabVisOk=w;window.tabVisOk=w}
+    try{var wb=document.getElementById("whoBadge");if(wb)wb.textContent=TT((me.gen?me.gen+"기 ":"")+"수료","Alumni")}catch(e){}
+    try{if(typeof tabVisApply==="function")tabVisApply()}catch(e){}
+    setTimeout(function(){try{var wb=document.getElementById("whoBadge");if(wb)wb.textContent=TT((me.gen?me.gen+"기 ":"")+"수료","Alumni");if(typeof tabVisApply==="function")tabVisApply()}catch(e){}},3000);
+    try{if(typeof toast==="function")toast(TT((me.gen?me.gen+"기 ":"")+"수료자 계정 - 자료와 기록은 볼 수 있고, 팀 대회 · 출결 · 세이피는 활동 기수만 씁니다","Alumni account - read only"),5200)}catch(e){}
+  };
   go();
 })();
